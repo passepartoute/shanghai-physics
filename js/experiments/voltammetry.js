@@ -166,7 +166,7 @@ PHYS.registerExperiment('voltammetry', {
       return { Rp: Rp, I: I, U: U, Rnow: Rnow, aRange: aRange, vRange: vRange };
     }
 
-    function rebuildWires() {
+    function rebuildWires(aRange, vRange) {
       wires.clear();
       var bPos = ck.worldPos(battery.group, battery.posLocal);
       var bNeg = ck.worldPos(battery.group, battery.negLocal);
@@ -174,8 +174,10 @@ PHYS.registerExperiment('voltammetry', {
       var rhIn = ck.worldPos(rheo.group, rheo.inLocal), rhOut = ck.worldPos(rheo.group, rheo.outLocal);
       var specG = S.specimen === 'resistor' ? resObj : bulbObj;
       var rL = ck.worldPos(specG.group, specG.leftLocal), rR = ck.worldPos(specG.group, specG.rightLocal);
-      var aPos = ck.worldPos(meterA.group, meterA.posSmallLocal), aNeg = ck.worldPos(meterA.group, meterA.negLocal);
-      var vPos = ck.worldPos(meterV.group, meterV.posSmallLocal), vNeg = ck.worldPos(meterV.group, meterV.negLocal);
+      var aPos = ck.worldPos(meterA.group, aRange === 0.6 ? meterA.posSmallLocal : meterA.posBigLocal);
+      var aNeg = ck.worldPos(meterA.group, meterA.negLocal);
+      var vPos = ck.worldPos(meterV.group, vRange === 3 ? meterV.posSmallLocal : meterV.posBigLocal);
+      var vNeg = ck.worldPos(meterV.group, meterV.negLocal);
 
       wires.addWire([bPos, [-3, 2.2, 14], sL], 0xdc2626, 1);
       wires.addWire([sR, [10, 2.4, 9], rhIn], 0xdc2626, 1);
@@ -276,7 +278,7 @@ PHYS.registerExperiment('voltammetry', {
       sw.setClosed(S.closed);
       meterA.setReading(p.I, p.aRange, false);
       meterV.setReading(p.U, p.vRange, false);
-      rebuildWires();
+      rebuildWires(p.aRange, p.vRange);
 
       labSw.set('开关：' + (S.closed ? '已闭合' : '断开'));
       labSpec.set(S.specimen === 'resistor' ? '未知定值电阻 Rx' : '小灯泡 L（灯丝发热）');

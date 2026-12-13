@@ -143,15 +143,19 @@ PHYS.registerExperiment('ohm', {
       return { Rp: Rp, I: I, UR: UR, aRange: aRange, vRange: vRange, uDiff: uDiff, uMatched: uMatched };
     }
 
-    function rebuildWires() {
+    var lastARange = 0.6, lastVRange = 3;
+    function rebuildWires(aRange, vRange) {
+      lastARange = aRange; lastVRange = vRange;
       wires.clear();
       var bPos = ck.worldPos(battery.group, battery.posLocal);
       var bNeg = ck.worldPos(battery.group, battery.negLocal);
       var sL = ck.worldPos(sw.group, sw.leftLocal), sR = ck.worldPos(sw.group, sw.rightLocal);
       var rhIn = ck.worldPos(rheo.group, rheo.inLocal), rhOut = ck.worldPos(rheo.group, rheo.outLocal);
       var rL = ck.worldPos(resistor.group, resistor.leftLocal), rR = ck.worldPos(resistor.group, resistor.rightLocal);
-      var aPos = ck.worldPos(meterA.group, meterA.posSmallLocal), aNeg = ck.worldPos(meterA.group, meterA.negLocal);
-      var vPos = ck.worldPos(meterV.group, meterV.posSmallLocal), vNeg = ck.worldPos(meterV.group, meterV.negLocal);
+      var aPos = ck.worldPos(meterA.group, aRange === 0.6 ? meterA.posSmallLocal : meterA.posBigLocal);
+      var aNeg = ck.worldPos(meterA.group, meterA.negLocal);
+      var vPos = ck.worldPos(meterV.group, vRange === 3 ? meterV.posSmallLocal : meterV.posBigLocal);
+      var vNeg = ck.worldPos(meterV.group, meterV.negLocal);
 
       // 主串联：电源正 → 开关 → 变阻器(一上一下) → 定值电阻 → 电流表 → 电源负
       wires.addWire([bPos, [-3, 2.2, 14], sL], 0xdc2626, 1);
@@ -160,11 +164,11 @@ PHYS.registerExperiment('ohm', {
       wires.addWire([rL, [-20, 2.6, -5], aPos], 0x10b981, 1);
       wires.addWire([aNeg, [-27, 2.4, 2], [-25, 2.4, 14], bNeg], 0x1e293b, 1);
 
-      // 电压表并联在定值电阻 R 两端
+      // 电压表并联在定值电阻 R 两端（随量程自动切换 3 / 15 接线柱）
       wires.addWire([rR, [-6, 3.4, -6], vPos], 0x7c3aed, 0);
       wires.addWire([rL, [-14, 3.4, -7], vNeg], 0x475569, 0);
     }
-    rebuildWires();
+    rebuildWires(0.6, 3);
 
     ctx.sideLabEl.innerHTML =
       '<div class="panel-sec">' +
@@ -263,6 +267,9 @@ PHYS.registerExperiment('ohm', {
       sw.setClosed(S.closed);
       meterA.setReading(p.I, p.aRange, false);
       meterV.setReading(p.UR, p.vRange, false);
+      if (p.aRange !== lastARange || p.vRange !== lastVRange) {
+        rebuildWires(p.aRange, p.vRange);
+      }
 
       labSw.set('开关：' + (S.closed ? '已闭合' : '断开'));
       labRes.set('定值电阻 R = ' + S.R + ' Ω');

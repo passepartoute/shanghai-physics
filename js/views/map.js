@@ -204,11 +204,13 @@ PHYS.views.map = function (root, param) {
 
     var allPre = fullChain ? collectChain(selectedId, directPre) : dPreSet;
     var allPost = fullChain ? collectChain(selectedId, directPost) : dPostSet;
+    var isFiltered = filter !== 'all';
 
     // 更新节点状态
     svg.querySelectorAll('.node').forEach(function (g) {
       var id = g.dataset.id;
       var c = PHYS.chapterById(id);
+      var inFilter = filterMatch(c);
       g.classList.remove('selected', 'pre', 'post', 'dim', 'mastered');
       if (PHYS.store.isMastered(id)) g.classList.add('mastered');
       if (id === selectedId) {
@@ -217,17 +219,29 @@ PHYS.views.map = function (root, param) {
         g.classList.add('pre');
       } else if (allPost[id]) {
         g.classList.add('post');
-      } else {
+      } else if (!isFiltered) {
         g.classList.add('dim');
       }
-      if (!filterMatch(c) && id !== selectedId) g.classList.add('dim');
+      // 主线筛选模式下：主线内所有章节保持高亮，主线外全部变暗
+      if (isFiltered) {
+        if (!inFilter) g.classList.add('dim');
+        else g.classList.remove('dim');
+      }
     });
 
     // 更新边状态
     svg.querySelectorAll('.edge').forEach(function (el) {
       var u = el.dataset.from, v = el.dataset.to;
+      var cu = PHYS.chapterById(u), cv = PHYS.chapterById(v);
+      var edgeInFilter = filterMatch(cu) && filterMatch(cv);
       el.classList.remove('pre', 'post', 'far', 'dim');
       el.setAttribute('marker-end', 'url(#arr)');
+
+      if (isFiltered && !edgeInFilter) {
+        el.classList.add('dim');
+        return;
+      }
+
       if (v === selectedId) {
         el.classList.add('pre');
         el.setAttribute('marker-end', 'url(#arr-pre)');
@@ -240,7 +254,7 @@ PHYS.views.map = function (root, param) {
       } else if (fullChain && allPost[u] && allPost[v]) {
         el.classList.add('post', 'far');
         el.setAttribute('marker-end', 'url(#arr-post)');
-      } else {
+      } else if (!isFiltered) {
         el.classList.add('dim');
       }
     });
@@ -340,7 +354,8 @@ PHYS.views.map = function (root, param) {
   }
 
   function renderTable() {
-    tbody.innerHTML = PHYS.chapters.map(function (c) {
+    var list = PHYS.chapters.filter(filterMatch);
+    tbody.innerHTML = list.map(function (c) {
       var pres = directPre[c.id].map(function (p) {
         var pc = PHYS.chapterById(p.id);
         return '<a href="#/map/' + pc.id + '">第' + pc.no + '章 ' + esc(pc.title) + '</a>';
@@ -391,12 +406,24 @@ PHYS.views.map = function (root, param) {
     else ui.toast('本章没有课标必做实验，已在右侧展示知识点');
   });
 
+  var defaultForFilter = { mech: 'c7', wave: 'c4', heat: 'c12', elec: 'c15' };
   root.querySelectorAll('#map-filters .chip').forEach(function (btn) {
     btn.addEventListener('click', function () {
       root.querySelectorAll('#map-filters .chip').forEach(function (x) { x.classList.remove('active'); });
       btn.classList.add('active');
       filter = btn.dataset.f;
+      // 如果当前选中章节不在所选主线内，自动切换到该主线的核心章节
+      var curChap = PHYS.chapterById(selectedId);
+      if (!curChap || !filterMatch(curChap)) {
+        var pref = defaultForFilter[filter];
+        var first = (pref && filterMatch(PHYS.chapterById(pref)))
+          ? pref
+          : (PHYS.chapters.find(filterMatch) || PHYS.chapters[0]).id;
+        selectedId = first;
+      }
+      renderTable();
       updateHighlights();
+      renderDetail();
     });
   });
 

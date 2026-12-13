@@ -20,12 +20,12 @@ PHYS.experiments = [
   { no: 12, id: 'liquid-pressure', type: '探究', domain: 'mech', chapter: 'c8',  section: '8.2', icon: '💧', title: '液体压强',         full: '探究液体压强与哪些因素有关',    desc: '压强计 U 形管液面高度差反映压强；改变深度、方向、液体密度。' },
   { no: 13, id: 'buoyancy',      type: '探究', domain: 'mech',   chapter: 'c9',  section: '9.1–9.2', icon: '🚢', title: '浮力大小',   full: '探究浮力大小与哪些因素有关',    desc: '称重法测浮力，改变浸入体积、深度、液体密度；生活情境：轮船装货、潜水艇。' },
   { no: 14, id: 'lever',         type: '探究', domain: 'mech',   chapter: 'c10', section: '10.1', icon: '🏗️', title: '杠杆平衡',     full: '探究杠杆的平衡条件',            desc: '调节杠杆在水平位置平衡，改变钩码数量和位置，多次实验找规律。' },
-  { no: 15, id: 'ammeter',       type: '测量', domain: 'elec',   chapter: 'c14', section: '14.4', icon: '🅰️', title: '电流表测电流',   full: '用电流表测量电流',              desc: '串联接入、正进负出、试触选量程，读数看清分度值。' },
-  { no: 16, id: 'series-current', type: '探究', domain: 'elec',  chapter: 'c14', section: '14.4', icon: '💡', title: '串并联电流',     full: '探究串联电路和并联电路中电流的特点', desc: '测 A、B、C 三点电流，换不同规格灯泡多次实验。' },
-  { no: 17, id: 'voltmeter',     type: '测量', domain: 'elec',   chapter: 'c14', section: '14.5', icon: '🔋', title: '电压表测电压',   full: '用电压表测量电压',              desc: '并联接入、正进负出、选择合适量程。' },
-  { no: 18, id: 'series-voltage', type: '探究', domain: 'elec',  chapter: 'c14', section: '14.5', icon: '🔌', title: '串并联电压',     full: '探究串联电路和并联电路中电压的特点', desc: '测各用电器两端电压与总电压，换灯泡规格多次实验。' },
-  { no: 19, id: 'ohm',           type: '探究', domain: 'elec',   chapter: 'c15', section: '15.2', icon: '📈', title: '欧姆定律',       full: '探究电流与电压、电阻的关系',    desc: '控制变量：保持 R 不变改变 U；保持 U 不变更换 R，滑动变阻器的作用。' },
-  { no: 20, id: 'voltammetry',   type: '测量', domain: 'elec',   chapter: 'c15', section: '15.3', icon: '🔬', title: '伏安法测电阻',   full: '用电流表和电压表测量电阻',      desc: '多次测量求平均值；小灯泡电阻随温度变化。' },
+  { no: 15, id: 'ammeter',       type: '测量', domain: 'elec',   chapter: 'c14', section: '14.4', icon: '🅰️', title: '电流表测电流',   full: '用电流表测量电流',              desc: '串联接入、正进负出、试触选量程，读数看清分度值。', status: 'ready', module: 'ammeter' },
+  { no: 16, id: 'series-current', type: '探究', domain: 'elec',  chapter: 'c14', section: '14.4', icon: '💡', title: '串并联电流',     full: '探究串联电路和并联电路中电流的特点', desc: '测 A、B、C 三点电流，换不同规格灯泡多次实验。', status: 'ready', module: 'series-current' },
+  { no: 17, id: 'voltmeter',     type: '测量', domain: 'elec',   chapter: 'c14', section: '14.5', icon: '🔋', title: '电压表测电压',   full: '用电压表测量电压',              desc: '并联接入、正进负出、选择合适量程。', status: 'ready', module: 'voltmeter' },
+  { no: 18, id: 'series-voltage', type: '探究', domain: 'elec',  chapter: 'c14', section: '14.5', icon: '🔌', title: '串并联电压',     full: '探究串联电路和并联电路中电压的特点', desc: '测各用电器两端电压与总电压，换灯泡规格多次实验。', status: 'ready', module: 'series-voltage' },
+  { no: 19, id: 'ohm',           type: '探究', domain: 'elec',   chapter: 'c15', section: '15.2', icon: '📈', title: '欧姆定律',       full: '探究电流与电压、电阻的关系',    desc: '控制变量：保持 R 不变改变 U；保持 U 不变更换 R，滑动变阻器的作用。', status: 'ready', module: 'ohm' },
+  { no: 20, id: 'voltammetry',   type: '测量', domain: 'elec',   chapter: 'c15', section: '15.3', icon: '🔬', title: '伏安法测电阻',   full: '用电流表和电压表测量电阻',      desc: '多次测量求平均值；小灯泡电阻随温度变化。', status: 'ready', module: 'voltammetry' },
   { no: 21, id: 'solenoid',      type: '探究', domain: 'mag',    chapter: 'c17', section: '17.2', icon: '🧲', title: '螺线管磁场',     full: '探究通电螺线管外部磁场的方向',  desc: '小磁针显示磁场方向，改变电流方向观察变化，总结安培定则。' },
   { no: 22, id: 'induction',     type: '探究', domain: 'mag',    chapter: 'c18', section: '18.2', icon: '⚡', title: '感应电流',       full: '探究导体在磁场中运动时产生感应电流的条件', desc: '导体棒沿不同方向运动，观察灵敏电流计指针是否偏转。' }
 ];

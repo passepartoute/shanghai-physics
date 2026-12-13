@@ -195,7 +195,7 @@ PHYS.three = (function () {
     var raf, last = performance.now(), alive = true;
     function loop(now) {
       if (!alive) return;
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
       if (anim) {
         anim.t = Math.min(1, anim.t + dt * 2.2);
         var k = 1 - Math.pow(1 - anim.t, 3);

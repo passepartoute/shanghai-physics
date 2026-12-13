@@ -282,9 +282,10 @@ PHYS.registerExperiment('series-current', {
         row = { key: key, mode: S.mode === 'series' ? '串联' : '并联', spec: p.s1.id + ' + ' + p.s2.id, A: '—', B: '—', C: '—' };
         records.push(row);
       }
-      row[S.point] = p.iMeter.toFixed(2);
+      var iRec = ck.formatMeter(p.iMeter, 'A', S.range);
+      row[S.point] = iRec;
       renderData();
-      ctx.toast('已记录 ' + row.mode + ' ' + S.point + ' 点：I' + S.point + ' = ' + p.iMeter.toFixed(2) + ' A');
+      ctx.toast('已记录 ' + row.mode + ' ' + S.point + ' 点：I' + S.point + ' = ' + iRec + ' A');
     });
 
     function renderData() {
@@ -325,9 +326,10 @@ PHYS.registerExperiment('series-current', {
       labB.set(S.mode === 'series' ? '测 B 点' : 'B点 (L2支路)');
       labC.set(S.mode === 'series' ? '测 C 点' : 'C点 (干路)');
 
+      var iTxt = ck.formatMeter(p.on ? p.iMeter : 0, 'A', S.range);
       ctx.setReadouts([
         { label: '电路', value: S.mode === 'series' ? '串联' : '并联' },
-        { label: '电流 I' + S.point, value: p.over ? '超量程!' : (p.on ? p.iMeter.toFixed(2) + ' A' : '0.00 A') }
+        { label: '电流 I' + S.point, value: p.over ? '超量程!' : (iTxt + ' A') }
       ]);
       ctx.setInsetSub('0~' + S.range + ' A');
 
@@ -347,7 +349,7 @@ PHYS.registerExperiment('series-current', {
       ];
       ctx.sideLabEl.querySelector('#sc-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#sc-result').innerHTML =
-        '<div>I<sub>' + S.point + '</sub> = <b>' + (p.over ? '超量程' : (p.on ? p.iMeter.toFixed(2) + ' A' : '0.00 A')) + '</b>（0~' + S.range + ' A，分度值 ' + p.div + ' A）</div>' +
+        '<div>I<sub>' + S.point + '</sub> = <b>' + (p.over ? '超量程' : (iTxt + ' A')) + '</b>（0~' + S.range + ' A，分度值 ' + p.div + ' A）</div>' +
         '<div class="muted" style="font-size:12px;">当前规格：L1 ' + p.s1.name + ' · L2 ' + p.s2.name + '</div>';
     }
 

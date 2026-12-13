@@ -207,10 +207,12 @@ PHYS.registerExperiment('ohm', {
     ctx.sideLabEl.querySelector('#ohm-record').addEventListener('click', function () {
       var p = calc();
       if (!S.closed) { ctx.toast('请先闭合开关再记录'); return; }
+      var uRead = +ck.formatMeter(p.UR, 'V', p.vRange);
+      var iRead = +ck.formatMeter(p.I, 'A', p.aRange);
       if (S.mode === 'iu') {
-        recordsIU.push({ r: S.R, u: +p.UR.toFixed(2), i: +p.I.toFixed(2) });
+        recordsIU.push({ r: S.R, u: uRead, i: iRead, uStr: ck.formatMeter(p.UR, 'V', p.vRange), iStr: ck.formatMeter(p.I, 'A', p.aRange) });
       } else {
-        recordsIR.push({ r: S.R, u: +p.UR.toFixed(2), i: +p.I.toFixed(2) });
+        recordsIR.push({ r: S.R, u: uRead, i: iRead, uStr: ck.formatMeter(p.UR, 'V', p.vRange), iStr: ck.formatMeter(p.I, 'A', p.aRange) });
       }
       renderData();
       ctx.toast('已记录并更新图像（点顶部「数据」查看 I-U / I-R 图像）');
@@ -221,7 +223,7 @@ PHYS.registerExperiment('ohm', {
       ctx.setDataCount(recordsIU.length + recordsIR.length);
       var rows = list.length
         ? list.map(function (r, idx) {
-            return '<tr><td>' + (idx + 1) + '</td><td>' + r.r + '</td><td>' + r.u.toFixed(2) + '</td><td><b>' + r.i.toFixed(2) + '</b></td></tr>';
+            return '<tr><td>' + (idx + 1) + '</td><td>' + r.r + '</td><td>' + (r.uStr || r.u.toFixed(1)) + '</td><td><b>' + (r.iStr || r.i.toFixed(2)) + '</b></td></tr>';
           }).join('')
         : '<tr><td colspan="4" class="muted" style="padding:14px;">在「实验台」调好参数并记录 3~4 组数据，下方会自动画出实验图像。</td></tr>';
 
@@ -266,10 +268,12 @@ PHYS.registerExperiment('ohm', {
       labRes.set('定值电阻 R = ' + S.R + ' Ω');
       labRheo.set('滑片 P：Rp = ' + p.Rp.toFixed(1) + ' Ω');
 
+      var uTxt = ck.formatMeter(p.UR, 'V', p.vRange);
+      var iTxt = ck.formatMeter(p.I, 'A', p.aRange);
       ctx.setReadouts([
         { label: '电阻 R', value: S.R + ' Ω' },
-        { label: '电压 U', value: p.UR.toFixed(2) + ' V' },
-        { label: '电流 I', value: p.I.toFixed(2) + ' A' }
+        { label: '电压 U', value: uTxt + ' V' },
+        { label: '电流 I', value: iTxt + ' A' }
       ]);
       ctx.setInsetSub('0~' + p.aRange + 'A · 0~' + p.vRange + 'V');
 
@@ -299,7 +303,7 @@ PHYS.registerExperiment('ohm', {
       }
       ctx.sideLabEl.querySelector('#ohm-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#ohm-result').innerHTML =
-        '<div>U = <b>' + p.UR.toFixed(2) + ' V</b> · I = <b>' + p.I.toFixed(2) + ' A</b></div>' +
+        '<div>U = <b>' + uTxt + ' V</b> · I = <b>' + iTxt + ' A</b></div>' +
         '<div>变阻器接入 Rp = ' + p.Rp.toFixed(1) + ' Ω · U / I = <b>' + (p.I > 0.001 ? (p.UR / p.I).toFixed(1) + ' Ω' : '—') + '</b></div>';
     }
 

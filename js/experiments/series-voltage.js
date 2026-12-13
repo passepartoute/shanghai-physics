@@ -204,9 +204,10 @@ PHYS.registerExperiment('series-voltage', {
         row = { key: key, mode: S.mode === 'series' ? '串联' : '并联', spec: p.s1.id + '+' + p.s2.id, U1: '—', U2: '—', U: '—' };
         records.push(row);
       }
-      row[S.point] = p.vMeter.toFixed(2);
+      var vRec = ck.formatMeter(p.vMeter, 'V', S.range);
+      row[S.point] = vRec;
       renderData();
-      ctx.toast('已记录 ' + row.mode + ' ' + S.point + ' = ' + p.vMeter.toFixed(2) + ' V');
+      ctx.toast('已记录 ' + row.mode + ' ' + S.point + ' = ' + vRec + ' V');
     });
 
     function renderData() {
@@ -244,9 +245,10 @@ PHYS.registerExperiment('series-voltage', {
       labL2.set('L2 ' + p.s2.name);
       labMet.set('电压表（测 ' + (S.point === 'U1' ? 'L1 两端' : (S.point === 'U2' ? 'L2 两端' : '电源总电压')) + '）');
 
+      var vTxt = ck.formatMeter(p.vMeter, 'V', S.range);
       ctx.setReadouts([
         { label: '电路', value: S.mode === 'series' ? '串联' : '并联' },
-        { label: S.point, value: p.over ? '超量程!' : p.vMeter.toFixed(2) + ' V' }
+        { label: S.point, value: p.over ? '超量程!' : vTxt + ' V' }
       ]);
       ctx.setInsetSub('0~' + S.range + ' V');
 
@@ -266,7 +268,7 @@ PHYS.registerExperiment('series-voltage', {
       ];
       ctx.sideLabEl.querySelector('#sv-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#sv-result').innerHTML =
-        '<div>' + S.point + ' = <b>' + (p.over ? '超量程' : p.vMeter.toFixed(2) + ' V') + '</b>（0~' + S.range + ' V，分度值 ' + p.div + ' V）</div>' +
+        '<div>' + S.point + ' = <b>' + (p.over ? '超量程' : vTxt + ' V') + '</b>（0~' + S.range + ' V，分度值 ' + p.div + ' V）</div>' +
         '<div class="muted" style="font-size:12px;">当前规格：L1 ' + p.s1.name + ' · L2 ' + p.s2.name + '</div>';
     }
 

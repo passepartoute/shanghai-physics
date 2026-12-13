@@ -161,7 +161,7 @@ PHYS.registerExperiment('voltmeter', {
     ctx.sideLabEl.querySelector('#vm-record').addEventListener('click', function () {
       var p = calc();
       if (S.reversed || p.over) { ctx.toast('当前反偏或超量程，请先调整正确再记录'); return; }
-      records.push({ tgt: S.target === 'bulb' ? '灯泡两端' : '电源两极', sw: S.closed ? '闭合' : '断开', range: '0~' + S.range + ' V', v: p.V.toFixed(1) });
+      records.push({ tgt: S.target === 'bulb' ? '灯泡两端' : '电源两极', sw: S.closed ? '闭合' : '断开', range: '0~' + S.range + ' V', v: ck.formatMeter(p.V, 'V', S.range) });
       renderData();
       ctx.toast('已记录第 ' + records.length + ' 组电压读数');
     });
@@ -194,9 +194,10 @@ PHYS.registerExperiment('voltmeter', {
       labBat.set('电源 ' + p.U.toFixed(1) + ' V');
       labSw.set('开关：' + (S.closed ? '已闭合' : '断开'));
 
+      var vTxt = ck.formatMeter(p.V, 'V', S.range);
       ctx.setReadouts([
         { label: '对象', value: S.target === 'bulb' ? '灯泡两端' : '电源两极' },
-        { label: '电压 U', value: p.over ? '超量程!' : (S.reversed && p.V > 0 ? '反偏!' : p.V.toFixed(1) + ' V') }
+        { label: '电压 U', value: p.over ? '超量程!' : (S.reversed && p.V > 0 ? '反偏!' : vTxt + ' V') }
       ]);
       ctx.setInsetSub('0~' + S.range + ' V');
 
@@ -215,7 +216,7 @@ PHYS.registerExperiment('voltmeter', {
       ];
       ctx.sideLabEl.querySelector('#vm-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#vm-result').innerHTML =
-        '<div>当前示数：<b>' + (!S.reversed && !p.over ? p.V.toFixed(1) + ' V' : '无法正常读数') + '</b></div>' +
+        '<div>当前示数：<b>' + (!S.reversed && !p.over ? vTxt + ' V' : '无法正常读数') + '</b></div>' +
         '<div>量程 0~' + S.range + ' V，分度值 <b>' + p.div + ' V</b></div>';
     }
 

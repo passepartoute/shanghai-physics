@@ -168,7 +168,7 @@ PHYS.registerExperiment('ammeter', {
       var p = calc();
       if (!p.on) { ctx.toast('请先闭合开关再记录读数'); return; }
       if (S.reversed || p.over) { ctx.toast('当前接法异常（反偏或超量程），请先纠正再记录'); return; }
-      records.push({ u: p.U.toFixed(1), bulb: p.spec.name, range: '0~' + S.range + ' A', i: p.I.toFixed(2) });
+      records.push({ u: p.U.toFixed(1), bulb: p.spec.name, range: '0~' + S.range + ' A', i: ck.formatMeter(p.I, 'A', S.range) });
       renderData();
       ctx.toast('已记录第 ' + records.length + ' 组读数');
     });
@@ -202,9 +202,10 @@ PHYS.registerExperiment('ammeter', {
       labSw.set('开关：' + (p.on ? '已闭合' : '断开'));
       labBulb.set('小灯泡 ' + p.spec.name);
 
+      var iTxt = ck.formatMeter(p.on ? p.I : 0, 'A', S.range);
       ctx.setReadouts([
         { label: '电源 U', value: p.U.toFixed(1) + ' V' },
-        { label: '电流 I', value: (p.on && !S.reversed && !p.over) ? (p.I.toFixed(2) + ' A') : (p.over ? '超量程!' : (S.reversed && p.on ? '反偏!' : '0.00 A')) }
+        { label: '电流 I', value: (p.on && !S.reversed && !p.over) ? (iTxt + ' A') : (p.over ? '超量程!' : (S.reversed && p.on ? '反偏!' : ck.formatMeter(0, 'A', S.range) + ' A')) }
       ]);
       ctx.setInsetSub('0~' + S.range + ' A');
 
@@ -223,7 +224,7 @@ PHYS.registerExperiment('ammeter', {
       ];
       ctx.sideLabEl.querySelector('#am-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#am-result').innerHTML =
-        '<div>当前示数：<b>' + (p.on && !S.reversed && !p.over ? p.I.toFixed(2) + ' A' : '无法正常读数') + '</b></div>' +
+        '<div>当前示数：<b>' + (p.on && !S.reversed && !p.over ? iTxt + ' A' : '无法正常读数') + '</b></div>' +
         '<div>量程 0~' + S.range + ' A，分度值 <b>' + p.div + ' A</b></div>';
     }
 

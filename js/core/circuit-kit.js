@@ -713,8 +713,28 @@ PHYS.circuit = (function () {
     });
   }
 
+  /* ---------- 按初中物理规范对齐分度值读数 ----------
+     电流表：0~0.6 A (分度值 0.02 A → 2位小数偶数) | 0~3 A (分度值 0.1 A → 1位小数)
+     电压表：0~3 V   (分度值 0.1 V  → 1位小数)     | 0~15 V(分度值 0.5 V → 1位小数, 0.5的倍数) */
+  function meterDiv(kind, range) {
+    if (kind === 'A') return range === 0.6 ? 0.02 : 0.1;
+    return range === 3 ? 0.1 : 0.5;
+  }
+  function snapMeter(val, kind, range) {
+    var d = meterDiv(kind, range);
+    return Math.round((val || 0) / d) * d;
+  }
+  function formatMeter(val, kind, range) {
+    var snapped = snapMeter(val, kind, range);
+    var dec = (kind === 'A' && range === 0.6) ? 2 : 1;
+    return snapped.toFixed(dec);
+  }
+
   return {
     BULB_SPECS: BULB_SPECS,
+    meterDiv: meterDiv,
+    snapMeter: snapMeter,
+    formatMeter: formatMeter,
     makeBoard: makeBoard,
     makeBattery: makeBattery,
     makeSwitch: makeSwitch,

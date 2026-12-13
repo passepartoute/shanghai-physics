@@ -218,10 +218,13 @@ PHYS.registerExperiment('voltammetry', {
     ctx.sideLabEl.querySelector('#va-record').addEventListener('click', function () {
       var p = calc();
       if (!S.closed || S.fault !== 'none') { ctx.toast('请在电路正常且开关闭合状态下记录测量数据'); return; }
-      var item = { u: +p.U.toFixed(2), i: +p.I.toFixed(2), r: +(p.U / p.I).toFixed(1) };
+      var uStr = ck.formatMeter(p.U, 'V', p.vRange);
+      var iStr = ck.formatMeter(p.I, 'A', p.aRange);
+      var uNum = +uStr, iNum = +iStr;
+      var item = { u: uNum, i: iNum, uStr: uStr, iStr: iStr, r: iNum > 0 ? +(uNum / iNum).toFixed(1) : 0 };
       if (S.specimen === 'resistor') recRx.push(item); else recBulb.push(item);
       renderData();
-      ctx.toast('已记录：U = ' + item.u + ' V，I = ' + item.i + ' A → R = ' + item.r + ' Ω');
+      ctx.toast('已记录：U = ' + uStr + ' V，I = ' + iStr + ' A → R = ' + item.r + ' Ω');
     });
 
     function renderData() {
@@ -229,7 +232,7 @@ PHYS.registerExperiment('voltammetry', {
       ctx.setDataCount(recRx.length + recBulb.length);
       var rows = list.length
         ? list.map(function (r, idx) {
-            return '<tr><td>' + (idx + 1) + '</td><td>' + r.u.toFixed(2) + '</td><td>' + r.i.toFixed(2) + '</td><td><b>' + r.r.toFixed(1) + '</b></td></tr>';
+            return '<tr><td>' + (idx + 1) + '</td><td>' + (r.uStr || r.u.toFixed(1)) + '</td><td>' + (r.iStr || r.i.toFixed(2)) + '</td><td><b>' + r.r.toFixed(1) + '</b></td></tr>';
           }).join('')
         : '<tr><td colspan="4" class="muted" style="padding:14px;">拖动滑片在不同电压下记录 3~4 组数据。</td></tr>';
 
@@ -279,9 +282,11 @@ PHYS.registerExperiment('voltammetry', {
       labSpec.set(S.specimen === 'resistor' ? '未知定值电阻 Rx' : '小灯泡 L（灯丝发热）');
       labRheo.set('滑片 P：Rp = ' + p.Rp.toFixed(1) + ' Ω');
 
+      var uTxt = ck.formatMeter(p.U, 'V', p.vRange);
+      var iTxt = ck.formatMeter(p.I, 'A', p.aRange);
       ctx.setReadouts([
-        { label: '电压 U', value: p.U.toFixed(2) + ' V' },
-        { label: '电流 I', value: p.I.toFixed(2) + ' A' },
+        { label: '电压 U', value: uTxt + ' V' },
+        { label: '电流 I', value: iTxt + ' A' },
         { label: '测得 R', value: (p.I > 0.005 && S.fault === 'none') ? (p.U / p.I).toFixed(1) + ' Ω' : '—' }
       ]);
       ctx.setInsetSub('0~' + p.aRange + 'A · 0~' + p.vRange + 'V');
@@ -307,7 +312,7 @@ PHYS.registerExperiment('voltammetry', {
       }
       ctx.sideLabEl.querySelector('#va-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#va-result').innerHTML =
-        '<div>U = <b>' + p.U.toFixed(2) + ' V</b> · I = <b>' + p.I.toFixed(2) + ' A</b></div>' +
+        '<div>U = <b>' + uTxt + ' V</b> · I = <b>' + iTxt + ' A</b></div>' +
         '<div>R = U / I = <b>' + (p.I > 0.005 && S.fault === 'none' ? (p.U / p.I).toFixed(1) + ' Ω' : (S.fault === 'open' ? '无穷大（断路）' : (S.fault === 'short' ? '0 Ω（短路）' : '—'))) + '</b></div>';
     }
 

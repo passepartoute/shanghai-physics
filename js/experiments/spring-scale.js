@@ -152,7 +152,7 @@ PHYS.registerExperiment('spring-scale', {
 
       ctx.setReadouts([
         { label: '钩码质量', value: p.massG + ' g' },
-        { label: '测力计示数', value: p.over ? '超量程!' : (p.shownF.toFixed(2) + ' N') }
+        { label: '测力计示数', value: p.over ? '超量程!' : (p.shownF.toFixed(1) + ' N') }
       ]);
 
       slCnt.value = S.count;
@@ -165,7 +165,7 @@ PHYS.registerExperiment('spring-scale', {
       ];
       ctx.sideLabEl.querySelector('#sp-checks').innerHTML = checks.join('');
       ctx.sideLabEl.querySelector('#sp-res').innerHTML =
-        '<div>当前示数：<b>' + (p.over ? '超量程' : p.shownF.toFixed(2) + ' N') + '</b> · 真实重力 G = ' + p.trueF.toFixed(1) + ' N</div>';
+        '<div>当前示数：<b>' + (p.over ? '超量程' : p.shownF.toFixed(1) + ' N') + '</b> · 真实重力 G = ' + p.trueF.toFixed(1) + ' N</div>';
     }
 
     stage.onFrame(function (dt) {

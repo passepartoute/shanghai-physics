@@ -261,7 +261,7 @@ PHYS.mech = (function () {
     c.fillStyle = over ? '#dc2626' : '#2563eb';
     c.font = 'bold 14px sans-serif';
     c.textAlign = 'right';
-    c.fillText(over ? '超量程!' : (forceN.toFixed(2) + ' N'), w - 8, h - 10);
+    c.fillText(over ? '超量程!' : (forceN.toFixed(1) + ' N'), w - 8, h - 10);
 
     if (over) {
       c.fillStyle = 'rgba(254,226,226,0.95)'; c.fillRect(6, 3, w - 12, 18);

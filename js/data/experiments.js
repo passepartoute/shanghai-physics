@@ -26,8 +26,9 @@ PHYS.experiments = [
   { no: 18, id: 'series-voltage', type: '探究', domain: 'elec',  chapter: 'c14', section: '14.5', icon: '🔌', title: '串并联电压',     full: '探究串联电路和并联电路中电压的特点', desc: '测各用电器两端电压与总电压，换灯泡规格多次实验。', status: 'ready', module: 'series-voltage' },
   { no: 19, id: 'ohm',           type: '探究', domain: 'elec',   chapter: 'c15', section: '15.2', icon: '📈', title: '欧姆定律',       full: '探究电流与电压、电阻的关系',    desc: '控制变量：保持 R 不变改变 U；保持 U 不变更换 R，滑动变阻器的作用。', status: 'ready', module: 'ohm' },
   { no: 20, id: 'voltammetry',   type: '测量', domain: 'elec',   chapter: 'c15', section: '15.3', icon: '🔬', title: '伏安法测电阻',   full: '用电流表和电压表测量电阻',      desc: '多次测量求平均值；小灯泡电阻随温度变化。', status: 'ready', module: 'voltammetry' },
-  { no: 21, id: 'solenoid',      type: '探究', domain: 'mag',    chapter: 'c17', section: '17.2', icon: '🧲', title: '螺线管磁场',     full: '探究通电螺线管外部磁场的方向',  desc: '小磁针显示磁场方向，改变电流方向观察变化，总结安培定则。', status: 'ready', module: 'solenoid' },
-  { no: 22, id: 'induction',     type: '探究', domain: 'mag',    chapter: 'c18', section: '18.2', icon: '⚡', title: '感应电流',       full: '探究导体在磁场中运动时产生感应电流的条件', desc: '导体棒沿不同方向运动，观察灵敏电流计指针是否偏转。', status: 'ready', module: 'induction' }
+  { no: 21, id: 'power-wiring',  type: '实操', domain: 'elec',   chapter: 'c16', section: '16.3', icon: '🧵', title: '测电功率(自由连线)', full: '测量小灯泡的电功率（3D 实物自由连线）', desc: '6 件 3D 器材就位，亲手点击接线柱连线；实时检测短路、反偏、变阻器同上/同下，含中考改错线关卡！', status: 'ready', module: 'power-wiring' },
+  { no: 22, id: 'solenoid',      type: '探究', domain: 'mag',    chapter: 'c17', section: '17.2', icon: '🧲', title: '螺线管磁场',     full: '探究通电螺线管外部磁场的方向',  desc: '小磁针显示磁场方向，改变电流方向观察变化，总结安培定则。', status: 'ready', module: 'solenoid' },
+  { no: 23, id: 'induction',     type: '探究', domain: 'mag',    chapter: 'c18', section: '18.2', icon: '⚡', title: '感应电流',       full: '探究导体在磁场中运动时产生感应电流的条件', desc: '导体棒沿不同方向运动，观察灵敏电流计指针是否偏转。', status: 'ready', module: 'induction' }
 ];
 
 PHYS.expById = function (id) { return PHYS.experiments.find(function (e) { return e.id === id; }); };

@@ -29,10 +29,10 @@ PHYS.views.lab = function (root, param) {
   root.innerHTML =
     '<div class="page-head">' +
       '<div class="eyebrow">对标 2022 义务教育物理课标 · 沪科版初中物理</div>' +
-      '<h1 class="page-title">初中物理 22 个必做实验库</h1>' +
-      '<p class="page-sub">课标学生必做实验 21 项（其中串、并联电路分电流、电压两页），共 22 个实验页。备课看教学设计，上课直接投屏演示。</p>' +
+      '<h1 class="page-title">初中物理 ' + PHYS.experiments.length + ' 个互动实验库</h1>' +
+      '<p class="page-sub">覆盖全部 22 个课标必做实验 + 3D 实物自由连线测电功率（共 ' + PHYS.experiments.length + ' 页）。备课看教学设计，上课直接投屏演示。</p>' +
       '<div class="pill-row" style="margin-top:10px;">' +
-        '<span class="pill teal">⚡ 已上线 3D 互动 ' + readyCount + ' / 22</span>' +
+        '<span class="pill teal">⚡ 已上线 3D 互动 ' + readyCount + ' / ' + PHYS.experiments.length + '</span>' +
         '<span class="pill blue">📖 每页配教学设计（钩子/梯子/坑）</span>' +
         '<span class="pill orange">💬 边做边问 + 随堂记错题</span>' +
         '<span class="pill">🔌 纯本地 Three.js · 离线可用</span>' +

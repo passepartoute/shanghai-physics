@@ -95,7 +95,7 @@ PHYS.views.exp = function (root, id) {
           '<div class="stage" id="exp-stage">' +
             '<div class="scene-switch" id="exp-scenes"></div>' +
             '<div class="inset hidden" id="exp-inset">' +
-              '<div class="inset-title"><span id="inset-title-text">局部放大</span><span id="inset-title-sub" class="muted"></span></div>' +
+              '<div class="inset-title"><span id="inset-title-text">局部放大</span><span id="inset-title-sub" class="inset-sub"></span><button class="inset-toggle" id="btn-inset-toggle" title="收起或展开读数框">收起</button></div>' +
               '<canvas id="inset-canvas" width="220" height="170"></canvas>' +
             '</div>' +
           '</div>' +
@@ -137,6 +137,11 @@ PHYS.views.exp = function (root, id) {
   var insetCanvas = root.querySelector('#inset-canvas');
   var insetTitleText = root.querySelector('#inset-title-text');
   var insetTitleSub = root.querySelector('#inset-title-sub');
+  var btnInsetToggle = root.querySelector('#btn-inset-toggle');
+  btnInsetToggle.addEventListener('click', function () {
+    var col = insetEl.classList.toggle('collapsed');
+    btnInsetToggle.textContent = col ? '展开' : '收起';
+  });
   var hintEl = root.querySelector('#exp-hint');
   var sideLabEl = root.querySelector('#side-lab');
   var sideDataEl = root.querySelector('#side-data');

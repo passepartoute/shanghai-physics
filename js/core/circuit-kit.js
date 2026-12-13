@@ -18,16 +18,9 @@ PHYS.circuit = (function () {
     { id: 'D', name: '丁 (12Ω)', r: 12, color: '#8b5cf6' }
   ];
 
-  /* ---------- 3D 实验台底板 ---------- */
+  /* ---------- 3D 实验台底板（风格 C · 深空光学精密面包板） ---------- */
   function makeBoard(w, d) {
-    var g = new T.Group();
-    var board = kit.box(w, 1.4, d, 0xdce4ef, { roughness: 0.78, metalness: 0.04 });
-    board.position.y = -0.7;
-    g.add(board);
-    var rim = kit.box(w + 1.2, 1.0, d + 1.2, 0xb8c5d6, { roughness: 0.65 });
-    rim.position.y = -1.0;
-    g.add(rim);
-    return g;
+    return kit.makeOpticalBoard(w, d);
   }
 
   /* ---------- 接线柱 ---------- */
@@ -45,9 +38,7 @@ PHYS.circuit = (function () {
   /* ---------- 干电池组（支持动态切换 1/2/3 节） ---------- */
   function makeBattery(cells) {
     var g = new T.Group();
-    var tray = kit.box(15.2, 1.2, 5.4, 0x1e293b, { roughness: 0.7 });
-    tray.position.y = 0.6;
-    g.add(tray);
+    g.add(kit.makePlinth(15.6, 1.2, 5.6, 0x38bdf8));
 
     var cellMeshes = [];
     for (var i = 0; i < 3; i++) {
@@ -97,9 +88,7 @@ PHYS.circuit = (function () {
   /* ---------- 单刀开关（可点击闭合/断开） ---------- */
   function makeSwitch() {
     var g = new T.Group();
-    var base = kit.box(7.8, 1.0, 4.2, 0x334155, { roughness: 0.7 });
-    base.position.y = 0.5;
-    g.add(base);
+    g.add(kit.makePlinth(8.2, 1.0, 4.6, 0xf59e0b));
 
     var pL = makePost(0x1e293b); pL.position.set(-2.8, 1.0, 0); g.add(pL);
     var pR = makePost(0xdc2626); pR.position.set(2.8, 1.0, 0); g.add(pR);
@@ -138,9 +127,7 @@ PHYS.circuit = (function () {
   /* ---------- 小灯泡 + 灯座（亮度随功率实时变化） ---------- */
   function makeBulb() {
     var g = new T.Group();
-    var base = kit.box(6.2, 1.0, 5.2, 0x334155, { roughness: 0.7 });
-    base.position.y = 0.5;
-    g.add(base);
+    g.add(kit.makePlinth(6.4, 1.0, 5.4, 0xf59e0b));
 
     var pL = makePost(0x1e293b); pL.position.set(-2.3, 1.0, 0); g.add(pL);
     var pR = makePost(0xdc2626); pR.position.set(2.3, 1.0, 0); g.add(pR);
@@ -190,9 +177,7 @@ PHYS.circuit = (function () {
   /* ---------- 定值电阻 ---------- */
   function makeResistor(ohms) {
     var g = new T.Group();
-    var base = kit.box(8.4, 1.0, 4.6, 0x334155, { roughness: 0.7 });
-    base.position.y = 0.5;
-    g.add(base);
+    g.add(kit.makePlinth(8.8, 1.0, 5.0, 0x38bdf8));
 
     var pL = makePost(0x1e293b); pL.position.set(-3.2, 1.0, 0); g.add(pL);
     var pR = makePost(0xdc2626); pR.position.set(3.2, 1.0, 0); g.add(pR);
@@ -253,9 +238,7 @@ PHYS.circuit = (function () {
   /* ---------- 滑动变阻器（滑片 P 可直接 3D 拖拽，0~20Ω） ---------- */
   function makeRheostat() {
     var g = new T.Group();
-    var base = kit.box(16.4, 1.0, 5.4, 0x334155, { roughness: 0.7 });
-    base.position.y = 0.5;
-    g.add(base);
+    g.add(kit.makePlinth(16.8, 1.0, 5.8, 0x10b981));
 
     // 瓷管与绕线
     var coilTex = kit.makeCanvasTexture(256, 64, function (c, w, h) {
@@ -449,32 +432,89 @@ PHYS.circuit = (function () {
     ctx.restore();
   }
 
-  /* ---------- 3D 电表机身（电流表 / 电压表通用） ---------- */
+  /* ---------- 3D 精密斜坡式教学电表（45° 倾斜表盘朝向镜头 + 金属表框 + 前置阶梯接线柱） ---------- */
   function makeMeter(kind) {
     var isA = kind === 'A';
+    var accent = isA ? 0x38bdf8 : 0xa78bfa;
     var g = new T.Group();
-    var body = kit.box(8.8, 5.2, 6.2, 0xf8fafc, { roughness: 0.45 });
-    body.position.set(0, 2.6, 0);
-    g.add(body);
 
-    var trim = kit.box(9.0, 0.8, 6.4, isA ? 0x2563eb : 0x7c3aed, { roughness: 0.45 });
-    trim.position.set(0, 0.4, 0);
-    g.add(trim);
+    // 底部精密倒角仪座
+    g.add(kit.makePlinth(9.4, 0.7, 7.6, accent));
 
-    var tex = kit.makeCanvasTexture(256, 192);
-    var face = new T.Mesh(new T.PlaneGeometry(7.8, 5.2), new T.MeshBasicMaterial({ map: tex }));
-    face.rotation.x = -Math.PI / 2;
-    face.position.set(0, 5.24, -0.1);
-    g.add(face);
+    // 45° 斜坡式机加工外壳（ExtrudeGeometry 侧面梯形挤出）
+    var prof = new T.Shape();
+    prof.moveTo(-3.0, 0);
+    prof.lineTo(3.4, 0);
+    prof.lineTo(3.4, 1.35);
+    prof.lineTo(1.75, 1.35);
+    prof.lineTo(-1.55, 4.65);
+    prof.lineTo(-3.0, 4.65);
+    prof.closePath();
 
-    var pNeg = makePost(0x1e293b); pNeg.position.set(-2.6, 1.0, 3.3); g.add(pNeg);
-    var pSm  = makePost(0xdc2626); pSm.position.set(0.3, 1.0, 3.3); g.add(pSm);
-    var pBg  = makePost(0xdc2626); pBg.position.set(2.8, 1.0, 3.3); g.add(pBg);
+    var wedgeGeo = new T.ExtrudeGeometry(prof, {
+      depth: 8.2,
+      bevelEnabled: true,
+      bevelThickness: 0.16,
+      bevelSize: 0.16,
+      bevelSegments: 3
+    });
+    wedgeGeo.translate(0, 0, -4.1);
+    wedgeGeo.rotateY(-Math.PI / 2); // sx -> +z (前), sy -> +y (上)
+    var wedge = new T.Mesh(
+      wedgeGeo,
+      new T.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.42, roughness: 0.36 })
+    );
+    wedge.position.y = 0.7;
+    wedge.castShadow = true;
+    wedge.receiveShadow = true;
+    g.add(wedge);
+
+    // 45° 倾斜表盘窗口组（含金属表框 + 高清指针表盘 + 调零旋钮）
+    var dialGroup = new T.Group();
+    dialGroup.position.set(0, 3.85, 0.25); // 刚好贴在 45° 斜坡正表面外侧
+    dialGroup.rotation.x = -Math.PI / 4;
+    g.add(dialGroup);
+
+    var bezel = kit.box(7.6, 4.2, 0.16, 0x334155, { metalness: 0.65, roughness: 0.3 });
+    bezel.position.z = -0.06;
+    dialGroup.add(bezel);
+    var bezelEdge = kit.box(7.8, 4.4, 0.08, accent, { metalness: 0.5, roughness: 0.3 });
+    bezelEdge.position.z = -0.10;
+    dialGroup.add(bezelEdge);
+
+    var tex = kit.makeCanvasTexture(320, 200);
+    var face = new T.Mesh(new T.PlaneGeometry(7.1, 3.8), new T.MeshBasicMaterial({ map: tex }));
+    face.position.z = 0.04;
+    dialGroup.add(face);
+
+    // 表盘下方机械调零小螺钉
+    var zeroScrew = kit.cyl(0.28, 0.28, 0.16, 0xd4af37, { metalness: 0.8, roughness: 0.25 }, 14);
+    zeroScrew.rotation.x = Math.PI / 2;
+    zeroScrew.position.set(0, -1.72, 0.08);
+    dialGroup.add(zeroScrew);
+
+    // 前置阶梯台上的丝印量程铭牌 + 三个滚花接线柱
+    var lblTex = kit.makeCanvasTexture(256, 48, function (c, w, h) {
+      c.fillStyle = '#0f172a'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#e2e8f0'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('−', 44, 24);
+      c.fillStyle = '#fca5a5';
+      c.fillText(isA ? '0.6' : '3', 132, 24);
+      c.fillText(isA ? '3' : '15', 214, 24);
+    });
+    var lblPlate = new T.Mesh(new T.PlaneGeometry(7.4, 1.1), new T.MeshBasicMaterial({ map: lblTex }));
+    lblPlate.rotation.x = -Math.PI / 2;
+    lblPlate.position.set(0, 2.24, 2.65);
+    g.add(lblPlate);
+
+    var pNeg = makePost(0x1e293b); pNeg.position.set(-2.6, 2.22, 2.65); g.add(pNeg);
+    var pSm  = makePost(0xdc2626); pSm.position.set(0.2, 2.22, 2.65); g.add(pSm);
+    var pBg  = makePost(0xdc2626); pBg.position.set(2.7, 2.22, 2.65); g.add(pBg);
 
     var curVal = 0, targetVal = 0, curRange = isA ? 0.6 : 3, curRev = false;
 
     function renderFace() {
-      drawMeterDial(tex.ctx, 0, 0, 256, 192, {
+      drawMeterDial(tex.ctx, 0, 0, 320, 200, {
         kind: kind, range: curRange, value: curVal, reversed: curRev
       });
       tex.needsUpdate = true;
@@ -494,9 +534,9 @@ PHYS.circuit = (function () {
         }
       },
       getValue: function () { return curVal; },
-      negLocal: new T.Vector3(-2.6, 1.9, 3.3),
-      posSmallLocal: new T.Vector3(0.3, 1.9, 3.3),
-      posBigLocal: new T.Vector3(2.8, 1.9, 3.3)
+      negLocal: new T.Vector3(-2.6, 3.1, 2.65),
+      posSmallLocal: new T.Vector3(0.2, 3.1, 2.65),
+      posBigLocal: new T.Vector3(2.7, 3.1, 2.65)
     };
   }
 
@@ -564,16 +604,15 @@ PHYS.circuit = (function () {
     return local.clone().add(group.position);
   }
 
-  /* ---------- 3D 可点击测点高亮底座 ---------- */
+  /* ---------- 3D 可点击测点高亮底座（风格 C 激光框垫板） ---------- */
   function makeSpotPad(label, w, d) {
     var g = new T.Group();
-    var mat = new T.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.8 });
-    var pad = new T.Mesh(new T.BoxGeometry(w || 7.2, 0.25, d || 5.2), mat);
-    pad.position.y = 0.13;
+    var mat = new T.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.55, metalness: 0.35 });
+    var pad = kit.makeRoundedSlab(w || 9.6, 0.28, d || 7.8, 0.7, 0.06, mat);
     g.add(pad);
     return {
       group: g,
-      setActive: function (on) { mat.color.setHex(on ? 0x2563eb : 0xdbeafe); }
+      setActive: function (on) { mat.color.setHex(on ? 0x0ea5e9 : 0x1e3a5f); }
     };
   }
 

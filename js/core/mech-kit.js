@@ -14,34 +14,28 @@ PHYS.mech = (function () {
     alcohol: { id: 'alcohol', name: '酒精', rho: 0.8, color: 0xa5f3fc, hex: '#67e8f9', opacity: 0.30 }
   };
 
-  /* ---------- 实验台桌面 ---------- */
+  /* ---------- 实验台桌面（风格 C · 深空光学精密面包板） ---------- */
   function makeTable(w, d) {
-    var g = new T.Group();
-    var top = kit.box(w || 64, 1.6, d || 38, 0xdce4ef, { roughness: 0.8 });
-    top.position.y = -0.8;
-    g.add(top);
-    var rim = kit.box((w || 64) + 1.2, 1.0, (d || 38) + 1.2, 0xb8c5d6, { roughness: 0.7 });
-    rim.position.y = -1.1;
-    g.add(rim);
-    return g;
+    return kit.makeOpticalBoard(w || 64, d || 38);
   }
 
-  /* ---------- 铁架台 ---------- */
+  /* ---------- 铁架台（倒角钛灰底座 + 黄铜锁紧套 + 拉丝不锈钢立柱） ---------- */
   function makeStand(height) {
     var h = height || 34;
     var g = new T.Group();
-    var base = kit.box(12, 1.1, 9, 0x334155, { metalness: 0.45, roughness: 0.5 });
-    base.position.y = 0.55;
-    g.add(base);
-    var rod = kit.cyl(0.45, 0.45, h, 0x94a3b8, { metalness: 0.75, roughness: 0.25 }, 16);
-    rod.position.set(-4, h / 2 + 1, 0);
+    g.add(kit.makePlinth(12.6, 1.2, 9.6, 0x38bdf8));
+    var collar = kit.cyl(0.95, 1.05, 1.2, 0xd4a448, { metalness: 0.78, roughness: 0.24 }, 18);
+    collar.position.set(-4, 1.8, 0);
+    g.add(collar);
+    var rod = kit.cyl(0.45, 0.45, h, 0xdbe3ed, { metalness: 0.85, roughness: 0.2 }, 18);
+    rod.position.set(-4, h / 2 + 1.2, 0);
     g.add(rod);
-    var clamp = kit.box(2.0, 1.8, 2.0, 0x1e293b, { metalness: 0.5 });
-    clamp.position.set(-4, h - 1.5, 0);
+    var clamp = kit.makeRoundedSlab(2.2, 1.8, 2.2, 0.35, 0.12, new T.MeshStandardMaterial({ color: 0x263244, metalness: 0.55, roughness: 0.32 }));
+    clamp.position.set(-4, h - 2.2, 0);
     g.add(clamp);
-    var arm = kit.cyl(0.32, 0.32, 10, 0x94a3b8, { metalness: 0.75, roughness: 0.25 }, 12);
+    var arm = kit.cyl(0.32, 0.32, 10, 0xdbe3ed, { metalness: 0.85, roughness: 0.2 }, 14);
     arm.rotation.z = Math.PI / 2;
-    arm.position.set(1, h - 1.5, 0);
+    arm.position.set(1, h - 1.3, 0);
     g.add(arm);
     return g;
   }

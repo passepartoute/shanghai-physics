@@ -77,11 +77,10 @@ PHYS.registerExperiment('density', {
 
     scene.add(mk.makeTable(54, 30));
 
-    // 左侧：3D 电子天平平台
+    // 左侧：3D 电子天平平台（风格 C 倒角钛灰机身）
     var scaleGroup = new T.Group();
     scaleGroup.position.set(-12, 0, 0);
-    var scaleBody = kit.box(13, 2.2, 11, 0xf8fafc, { roughness: 0.45 });
-    scaleBody.position.y = 1.1; scaleGroup.add(scaleBody);
+    scaleGroup.add(kit.makePlinth(13.4, 2.2, 11.4, 0x38bdf8));
     var scalePan = kit.cyl(4.6, 4.6, 0.45, 0xcbd5e1, { metalness: 0.65, roughness: 0.3 }, 28);
     scalePan.position.y = 2.42; scaleGroup.add(scalePan);
     var lcdTex = kit.makeCanvasTexture(256, 72);

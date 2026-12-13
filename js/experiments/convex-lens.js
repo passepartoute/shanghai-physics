@@ -177,19 +177,8 @@ PHYS.registerExperiment('convex-lens', {
     stage.addDefaultLights();
     var scene = stage.scene;
 
-    // 桌面
-    var table = new T.Mesh(
-      new T.BoxGeometry(132, 2, 46),
-      new T.MeshStandardMaterial({ color: 0xe9eef5, roughness: 0.85, metalness: 0.02 })
-    );
-    table.position.set(0, -1, 0);
-    table.receiveShadow = true;
-    scene.add(table);
-
-    // 辅助网格线（桌面微弱参考）
-    var grid = new T.GridHelper(130, 26, 0xd4dde9, 0xe2e8f0);
-    grid.position.set(0, 0.02, 0);
-    scene.add(grid);
+    // 风格 C：深空光学精密面包板桌面
+    scene.add(kit.makeOpticalBoard(120, 38));
 
     // 3D 光具座刻度尺（0 ~ 100 cm，对应 x: -50 ~ +50）
     var railTex = kit.makeCanvasTexture(2048, 128, function (c, w, h) {

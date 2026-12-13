@@ -73,10 +73,8 @@ PHYS.registerExperiment('balance', {
 
     scene.add(mk.makeTable(54, 30));
 
-    // 天平底座与立柱
-    var base = kit.box(24, 2.2, 11, 0x334155, { metalness: 0.35, roughness: 0.55 });
-    base.position.y = 1.1;
-    scene.add(base);
+    // 天平底座与立柱（风格 C 倒角钛灰仪座）
+    scene.add(kit.makePlinth(24.6, 2.0, 11.4, 0x38bdf8));
     var pillar = kit.cyl(1.1, 1.5, 13.5, 0x64748b, { metalness: 0.55, roughness: 0.35 }, 20);
     pillar.position.y = 8.9;
     scene.add(pillar);

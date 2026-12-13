@@ -63,9 +63,10 @@ PHYS.registerExperiment('lever', {
 
     scene.add(mk.makeTable(54, 28));
 
-    // 中央支点支架
-    var base = kit.box(14, 1.4, 9, 0x334155, { metalness: 0.4 });
-    base.position.y = 0.7; scene.add(base);
+    // 中央支点支架（风格 C 倒角仪座 + 黄铜锁紧套）
+    scene.add(kit.makePlinth(14.6, 1.4, 9.6, 0x38bdf8));
+    var baseCollar = kit.cyl(1.1, 1.25, 1.2, 0xd4a448, { metalness: 0.8, roughness: 0.24 }, 18);
+    baseCollar.position.y = 2.0; scene.add(baseCollar);
     var post = kit.cyl(0.6, 0.75, 16, 0x64748b, { metalness: 0.65 }, 18);
     post.position.y = 9.4; scene.add(post);
     var pivotPin = kit.cyl(0.45, 0.45, 2.8, 0xd4af37, { metalness: 0.75 }, 16);

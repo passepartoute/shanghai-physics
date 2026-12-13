@@ -47,13 +47,13 @@ PHYS.registerExperiment('ohm', {
     var esc = PHYS.ui.esc;
 
     var U_BAT = 4.5; // 3 节干电池 4.5 V
-    var RP_MAX = 20; // 滑动变阻器最大 20 Ω
+    var RP_MAX = 50; // 实验室标准 0~50 Ω 滑动变阻器（20 Ω 控压 2.0 V 需 25 Ω，余量充足）
     var TARGET_U = 2.0;
 
     var S = {
       mode: 'iu',       // 'iu' (控R探I-U) | 'ir' (控U探I-R)
       R: 10,            // 5 | 10 | 15 | 20
-      rpRatio: 0.5,     // 滑片位置 0~1 -> Rp = 0~20 Ω
+      rpRatio: 0.2,     // 滑片位置 0~1 -> Rp = 0~50 Ω (默认 10 Ω)
       closed: true,
       showFlow: true
     };
@@ -170,7 +170,7 @@ PHYS.registerExperiment('ohm', {
       '<div class="panel-sec">' +
         '<h5>器材调节 <button class="btn small" id="ohm-auto-u" title="把电压表精确调到 2.0V">🎯 调至 2.0V</button></h5>' +
         '<div class="ctrl-row"><span>定值电阻</span><div class="seg" id="ohm-r"><button data-r="5">5Ω</button><button data-r="10">10Ω</button><button data-r="15">15Ω</button><button data-r="20">20Ω</button></div></div>' +
-        '<div class="ctrl-row"><span>滑片 P</span><div class="slider-wrap"><input id="ohm-rp" type="range" min="0" max="20" step="0.2"><output id="ohm-rp-out"></output></div></div>' +
+        '<div class="ctrl-row"><span>滑片 P</span><div class="slider-wrap"><input id="ohm-rp" type="range" min="0" max="50" step="0.5"><output id="ohm-rp-out"></output></div></div>' +
         '<div class="ctrl-row"><span>开关</span><button class="btn small" id="ohm-sw"></button></div>' +
         '<label class="toggle" style="margin-top:4px;"><span>显示电流方向动画</span><input type="checkbox" id="ohm-flow" checked></label>' +
       '</div>' +
@@ -296,9 +296,9 @@ PHYS.registerExperiment('ohm', {
         } else if (p.uMatched) {
           checks.push('<div class="check ok">✓ 电压表已精确控在 U = 2.0 V，可以记录！</div>');
         } else if (p.uDiff > 0) {
-          checks.push('<div class="check bad">⚠ 电压偏大（' + p.UR.toFixed(2) + ' V &gt; 2.0 V），把滑片向右移增大 Rp！</div>');
+          checks.push('<div class="check bad">⚠ 电压偏大（' + uTxt + ' V &gt; 2.0 V），把滑片向右移增大 Rp！</div>');
         } else {
-          checks.push('<div class="check bad">⚠ 电压偏小（' + p.UR.toFixed(2) + ' V &lt; 2.0 V），把滑片向左移减小 Rp！</div>');
+          checks.push('<div class="check bad">⚠ 电压偏小（' + uTxt + ' V &lt; 2.0 V），把滑片向左移减小 Rp！</div>');
         }
       }
       ctx.sideLabEl.querySelector('#ohm-checks').innerHTML = checks.join('');
@@ -322,7 +322,7 @@ PHYS.registerExperiment('ohm', {
 
     return {
       reset: function () {
-        S.mode = 'iu'; S.R = 10; S.rpRatio = 0.5; S.closed = true; S.showFlow = true;
+        S.mode = 'iu'; S.R = 10; S.rpRatio = 0.2; S.closed = true; S.showFlow = true;
         ctx.sideLabEl.querySelector('#ohm-flow').checked = true;
         syncAll(); renderData();
       },

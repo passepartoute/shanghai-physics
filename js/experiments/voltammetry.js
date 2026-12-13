@@ -45,13 +45,13 @@ PHYS.registerExperiment('voltammetry', {
     var ck = PHYS.circuit;
 
     var U_BAT = 4.5;
-    var RP_MAX = 20;
+    var RP_MAX = 30;
     var RX_TRUE = 12; // 未知定值电阻真实阻值 12 Ω
 
     var S = {
       specimen: 'resistor', // 'resistor' | 'bulb'
       fault: 'none',        // 'none' | 'open' | 'short'
-      rpRatio: 0.6,
+      rpRatio: 0.4,
       closed: true,
       showFlow: true
     };
@@ -194,7 +194,7 @@ PHYS.registerExperiment('voltammetry', {
     ctx.sideLabEl.innerHTML =
       '<div class="panel-sec">' +
         '<h5>器材调节与故障模拟</h5>' +
-        '<div class="ctrl-row"><span>滑片 P</span><div class="slider-wrap"><input id="va-rp" type="range" min="0" max="20" step="0.2"><output id="va-rp-out"></output></div></div>' +
+        '<div class="ctrl-row"><span>滑片 P</span><div class="slider-wrap"><input id="va-rp" type="range" min="0" max="30" step="0.5"><output id="va-rp-out"></output></div></div>' +
         '<div class="ctrl-row"><span>电路状态</span><div class="seg" id="va-fault"><button data-f="none">正常</button><button data-f="open">断路</button><button data-f="short">短路</button></div></div>' +
         '<div class="ctrl-row"><span>开关</span><button class="btn small" id="va-sw"></button></div>' +
         '<label class="toggle" style="margin-top:4px;"><span>显示电流方向动画</span><input type="checkbox" id="va-flow" checked></label>' +
@@ -331,7 +331,7 @@ PHYS.registerExperiment('voltammetry', {
 
     return {
       reset: function () {
-        S.specimen = 'resistor'; S.fault = 'none'; S.rpRatio = 0.6; S.closed = true; S.showFlow = true;
+        S.specimen = 'resistor'; S.fault = 'none'; S.rpRatio = 0.4; S.closed = true; S.showFlow = true;
         ctx.sideLabEl.querySelector('#va-flow').checked = true;
         syncAll(); renderData();
       },

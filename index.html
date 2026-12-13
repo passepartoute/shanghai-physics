@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>沪科版初中物理互动精讲平台 · 知识全景图 & 22 个必做实验</title>
+  <meta name="description" content="对标沪科版初中物理（八年级、九年级），知识依赖全景图 + 22 个课标必做实验 3D 互动演示 + 教学设计 + 错题集。" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="#/map">
+      <span class="brand-icon">⚗️</span>
+      <span class="brand-text">物理互动精讲台<small>沪科版 · 初中</small></span>
+    </a>
+    <nav class="nav-tabs" id="nav-tabs">
+      <a href="#/map" data-nav="map">知识全景图</a>
+      <a href="#/lab" data-nav="lab">实验库</a>
+      <a href="#/design" data-nav="design">教学设计</a>
+      <a href="#/mistakes" data-nav="mistakes">错题集</a>
+      <a href="#/help" data-nav="help">使用说明</a>
+    </nav>
+    <div class="nav-right">
+      <div class="progress-pill" title="已标记掌握的章节">
+        <span>掌握进度</span>
+        <div class="progress-track"><div class="progress-fill" id="nav-progress-fill"></div></div>
+        <strong id="nav-progress-text">0 / 20</strong>
+      </div>
+      <input id="global-search" class="search-input" type="search" placeholder="搜索实验 / 章节，回车查看" />
+    </div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 第三方库（本地文件，离线可用） -->
+  <script src="./vendor/three.min.js"></script>
+
+  <!-- 数据 -->
+  <script src="./js/data/curriculum.js"></script>
+  <script src="./js/data/experiments.js"></script>
+
+  <!-- 核心 -->
+  <script src="./js/core/store.js"></script>
+  <script src="./js/core/ui.js"></script>
+  <script src="./js/core/three-kit.js"></script>
+
+  <!-- 实验模块：新增实验只要在这里加一行 -->
+  <script src="./js/experiments/convex-lens.js"></script>
+
+  <!-- 页面 -->
+  <script src="./js/views/map.js"></script>
+  <script src="./js/views/library.js"></script>
+  <script src="./js/views/experiment-shell.js"></script>
+  <script src="./js/views/design.js"></script>
+  <script src="./js/views/mistakes.js"></script>
+  <script src="./js/views/help.js"></script>
+  <script src="./js/core/app.js"></script>
+</body>
+</html>

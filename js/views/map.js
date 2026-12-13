@@ -67,7 +67,11 @@ PHYS.views.map = function (root, param) {
     '<div class="page-head">' +
       '<div class="eyebrow">对标沪科版初中物理（八年级 · 九年级） · 全学段知识依赖框架</div>' +
       '<h1 class="page-title">初中物理知识依赖全景图：先学谁、靠什么、通往哪，一图看穿</h1>' +
-      '<p class="page-sub">点击任意章节节点，自动点亮它的 <strong style="color:var(--orange)">🟠 前置基础</strong> 与 <strong style="color:var(--teal)">🟢 后续进阶</strong>，并在右侧查看知识点、核心公式、易错点及关联必做实验。目前已嵌入 <strong>' + readyCount + ' / ' + PHYS.experiments.length + '</strong> 个 3D 互动实验，其余实验持续嵌入中。</p>' +
+      '<p class="page-sub">点击任意章节节点，自动点亮它的 <strong style="color:var(--orange)">🟠 前置基础</strong> 与 <strong style="color:var(--teal)">🟢 后续进阶</strong>，并在右侧查看知识点、核心公式、易错点及关联必做实验。' +
+        (readyCount === PHYS.experiments.length
+          ? '<strong>全部 ' + readyCount + ' / ' + PHYS.experiments.length + ' 个课标必做 3D 互动实验已 100% 满贯上线！</strong>'
+          : '目前已嵌入 <strong>' + readyCount + ' / ' + PHYS.experiments.length + '</strong> 个 3D 互动实验，其余实验持续嵌入中。') +
+      '</p>' +
     '</div>' +
 
     '<div class="map-layout">' +

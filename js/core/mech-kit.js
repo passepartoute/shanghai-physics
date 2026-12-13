@@ -19,9 +19,9 @@ PHYS.mech = (function () {
     return kit.makeOpticalBoard(w || 64, d || 38);
   }
 
-  /* ---------- 铁架台（倒角钛灰底座 + 黄铜锁紧套 + 拉丝不锈钢立柱） ---------- */
+  /* ---------- 铁架台（倒角钛灰底座 + 黄铜锁紧套 + 可上下滑动横杆夹） ---------- */
   function makeStand(height) {
-    var h = height || 34;
+    var h = height || 36;
     var g = new T.Group();
     g.add(kit.makePlinth(12.6, 1.2, 9.6, 0x38bdf8));
     var collar = kit.cyl(0.95, 1.05, 1.2, 0xd4a448, { metalness: 0.78, roughness: 0.24 }, 18);
@@ -30,25 +30,38 @@ PHYS.mech = (function () {
     var rod = kit.cyl(0.45, 0.45, h, 0xdbe3ed, { metalness: 0.85, roughness: 0.2 }, 18);
     rod.position.set(-4, h / 2 + 1.2, 0);
     g.add(rod);
-    var clamp = kit.makeRoundedSlab(2.2, 1.8, 2.2, 0.35, 0.12, new T.MeshStandardMaterial({ color: 0x263244, metalness: 0.55, roughness: 0.32 }));
+    var clamp = kit.makeRoundedSlab(2.4, 2.0, 2.4, 0.35, 0.12, new T.MeshStandardMaterial({ color: 0x263244, metalness: 0.55, roughness: 0.32 }));
     clamp.position.set(-4, h - 2.2, 0);
     g.add(clamp);
-    var arm = kit.cyl(0.32, 0.32, 10, 0xdbe3ed, { metalness: 0.85, roughness: 0.2 }, 14);
+    // 横杆从立柱(-4)伸出至 +7.5，保证穿过测力计顶部吊环并带黄铜端帽
+    var arm = kit.cyl(0.32, 0.32, 11.6, 0xdbe3ed, { metalness: 0.85, roughness: 0.2 }, 14);
     arm.rotation.z = Math.PI / 2;
-    arm.position.set(1, h - 1.3, 0);
+    arm.position.set(1.8, h - 1.2, 0);
     g.add(arm);
+    var endCap = kit.cyl(0.46, 0.46, 0.5, 0xd4a448, { metalness: 0.8, roughness: 0.24 }, 14);
+    endCap.rotation.z = Math.PI / 2;
+    endCap.position.set(7.6, h - 1.2, 0);
+    g.add(endCap);
+
+    g.setArmY = function (worldY) {
+      var y = Math.max(4, Math.min(h + 0.2, worldY - g.position.y));
+      clamp.position.y = y - 1.0;
+      arm.position.y = y;
+      endCap.position.y = y;
+    };
     return g;
   }
 
-  /* ---------- 3D 弹簧测力计（量程 0~5 N，挂钩随力伸长） ---------- */
+  /* ---------- 3D 弹簧测力计（量程 0~5 N，顶部吊环正套横杆，下拉杆不脱壳） ---------- */
   function makeSpringScale() {
     var g = new T.Group();
-    // 顶部吊环
+    // 顶部吊环（圆孔沿 X 轴方向，正好套在铁架台横杆上！）
     var ring = new T.Mesh(
-      new T.TorusGeometry(0.9, 0.18, 10, 24),
-      new T.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 })
+      new T.TorusGeometry(0.85, 0.19, 12, 24),
+      new T.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.22 })
     );
-    ring.position.y = 6.2;
+    ring.rotation.y = Math.PI / 2;
+    ring.position.y = 6.35;
     g.add(ring);
 
     // 外壳
@@ -92,35 +105,36 @@ PHYS.mech = (function () {
     pointer.position.set(0, 3.6, 0.85);
     g.add(pointer);
 
-    // 下拉杆 + 挂钩
+    // 下拉杆（足够长，大拉力时顶部仍牢牢缩在测力计外壳内，不断层！）+ 挂钩
     var rodGroup = new T.Group();
-    var rod = kit.cyl(0.18, 0.18, 4.4, 0x94a3b8, { metalness: 0.75, roughness: 0.25 }, 12);
-    rod.position.y = -2.2;
+    var rod = kit.cyl(0.20, 0.20, 9.0, 0xcbd5e1, { metalness: 0.8, roughness: 0.22 }, 14);
+    rod.position.y = 0.2;
     rodGroup.add(rod);
     var hook = new T.Mesh(
-      new T.TorusGeometry(0.65, 0.15, 8, 18, Math.PI * 1.45),
-      new T.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.25 })
+      new T.TorusGeometry(0.65, 0.16, 10, 20, Math.PI * 1.45),
+      new T.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.22 })
     );
     hook.rotation.z = Math.PI * 0.85;
     hook.position.set(0, -4.85, 0);
     rodGroup.add(hook);
-    rodGroup.position.y = -4.2;
+    rodGroup.position.y = -3.8;
     g.add(rodGroup);
 
     function setForce(N) {
       var clamped = Math.max(-0.4, Math.min(5.6, N));
       var ext = (clamped / 5) * 7.6; // 0~5N 对应 7.6 单位伸长
       pointer.position.y = 3.7 - ext;
-      rodGroup.position.y = -4.0 - ext * 0.48;
+      rodGroup.position.y = -3.8 - ext * 0.42;
     }
     setForce(0);
 
     return {
       group: g,
+      ringOffsetY: 6.35,
       setForce: setForce,
       getHookBottomY: function (N) {
         var clamped = Math.max(-0.4, Math.min(5.6, N));
-        return g.position.y - 9.5 - (clamped / 5) * 7.6 * 0.48;
+        return g.position.y - 9.25 - (clamped / 5) * 7.6 * 0.42;
       }
     };
   }

@@ -61,7 +61,7 @@ PHYS.registerExperiment('buoyancy', {
     var records = [];
 
     var stage = kit.createStage(ctx.stageEl, {
-      fov: 36, target: new T.Vector3(0, 11, 0), distance: 56, theta: 0.16, phi: 1.24, minDist: 28, maxDist: 105
+      fov: 36, target: new T.Vector3(0, 19.0, 0), distance: 78, theta: 0.16, phi: 1.24, minDist: 30, maxDist: 125
     });
     stage.addDefaultLights();
     var scene = stage.scene;
@@ -71,15 +71,15 @@ PHYS.registerExperiment('buoyancy', {
     scene.add(labGroup);
     labGroup.add(mk.makeTable(48, 28));
 
-    var stand = mk.makeStand(35);
+    var stand = mk.makeStand(42);
     stand.position.set(-4, 0, 0);
     labGroup.add(stand);
 
-    var beaker = mk.makeBeaker(6.4, 15.5);
+    var beaker = mk.makeBeaker(6.4, 15.0);
     beaker.group.position.set(2, 0, 0);
     labGroup.add(beaker.group);
 
-    // 弹簧测力计 + 可上下拖拽的 4 段彩色金属块（总高 6.4 单位）
+    // 弹簧测力计 + 可上下拖拽的 4 段彩色金属块（总高 6.4 单位，带顶部吊环紧扣挂钩）
     var labRig = new T.Group();
     labGroup.add(labRig);
     var labScale = mk.makeSpringScale();
@@ -93,23 +93,28 @@ PHYS.registerExperiment('buoyancy', {
       seg.position.y = -0.8 - i * 1.6;
       blockGroup.add(seg);
     }
-    var hookWire = kit.cyl(0.08, 0.08, 4.0, 0x334155, {}, 8);
-    hookWire.position.y = 2.0;
-    blockGroup.add(hookWire);
+    // 金属块顶部提环（直接扣在测力计挂钩底端）
+    var blockLoop = new T.Mesh(
+      new T.TorusGeometry(0.55, 0.14, 10, 18),
+      new T.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 })
+    );
+    blockLoop.position.y = 0.35;
+    blockGroup.add(blockLoop);
     labRig.add(blockGroup);
 
     var labArrG = mk.makeForceArrow(0xea7a12);
     var labArrF = mk.makeForceArrow(0x0d9488);
     labGroup.add(labArrG.group, labArrF.group);
 
-    // 拖拽金属块改变浸入深度
+    // 拖拽金属块改变浸入深度（水深 9.4，空气中底部明显高于水面！）
     stage.draggable(blockGroup, {
       enabled: function () { return S.scene === 'lab'; },
       planeNormal: new T.Vector3(0, 0, 1),
       onMove: function (p) {
-        // 顶部 y 约 17.8 时 depthRatio=0，y=11.4 时刚好浸没(1.0)，y=6.6 时深水(1.75)
-        var r = (17.8 - p.y) / 6.4;
-        S.depthRatio = Math.max(0, Math.min(1.75, Math.round(r * 20) / 20));
+        // topY = 18.6 时 depthRatio=0 (空气中, 底部 y=12.2 > 水面 9.8);
+        // topY = 10.6 时刚好浸没 (depthRatio=1.0); topY = 6.9 时深水 (1.5)
+        var r = (18.6 - p.y) / 8.0;
+        S.depthRatio = Math.max(0, Math.min(1.5, Math.round(r * 20) / 20));
         syncAll();
       }
     });
@@ -212,14 +217,14 @@ PHYS.registerExperiment('buoyancy', {
     var subArrG = mk.makeForceArrow(0xea7a12);
     subGroup.add(subArrF.group, subArrG.group);
 
-    // 3D 标签
+    // 3D 标签（错开测力计表盘与金属块本体，不遮挡刻度）
     var labMain = stage.addLabel('', function () {
-      if (S.scene === 'lab') return new T.Vector3(2, 16.5, 6.8);
+      if (S.scene === 'lab') return new T.Vector3(10.5, 9.5, 0);
       if (S.scene === 'ship') return new T.Vector3(-12, curShipY + 7.5, 0);
       return new T.Vector3(-10, curSubY + 5.0, 0);
     }, 'teal');
     var labSec = stage.addLabel('', function () {
-      if (S.scene === 'lab') return new T.Vector3(2, 34.5, 0);
+      if (S.scene === 'lab') return new T.Vector3(9.8, labScale.group.position.y + 3.5, 0);
       if (S.scene === 'ship') return new T.Vector3(12, curShipY + 2.0, 0);
       return new T.Vector3(11, curSubY + 2.0, 0);
     }, 'orange');
@@ -245,13 +250,20 @@ PHYS.registerExperiment('buoyancy', {
 
     function calcLab() {
       var liq = mk.LIQUIDS[S.liquid];
-      var G = 4.0;          // 金属块重 4.0 N，体积 V = 100 cm³
-      var frac = Math.min(1, Math.max(0, S.depthRatio));
-      var vDis = 100 * frac; // cm³
-      var Fbuo = liq.rho * 1.0 * frac; // g=10 N/kg => 100cm³ 清水浮力 1.0 N
+      var G = 4.0;          // 金属块重 4.0 N，体积 V = 100 cm³，高 6.4 单位
+      // 几何精确对齐：depthRatio=0 时底部在 y=12.2 (明显高于水面 9.8); depthRatio=0.25 刚触水面; depthRatio=1.0 刚好完全浸没; depthRatio=1.5 深水处
+      var topY = 18.6 - S.depthRatio * 8.0;
+      var blockBotY = topY - 6.4;
+      // 根据实际浸入深度迭代求水面高度（水面从 9.8 随排开液体上升至 11.0）
+      var frac = Math.max(0, Math.min(1, (9.8 - blockBotY) / 5.2));
+      var waterSurfY = 9.8 + frac * 1.2;
+      frac = Math.max(0, Math.min(1, (waterSurfY - blockBotY) / 6.4));
+      waterSurfY = 9.8 + frac * 1.2;
+      var vDis = 100 * frac;
+      var Fbuo = liq.rho * 1.0 * frac;
       var Fpull = G - Fbuo;
-      var status = frac === 0 ? '在空气中（未浸入）' : (frac < 1 ? ('部分浸入 ' + Math.round(frac * 100) + '%') : (S.depthRatio > 1.1 ? '完全浸没 · 深水区（浮力不变！）' : '刚好完全浸没'));
-      return { liq: liq, G: G, frac: frac, vDis: vDis, Fbuo: Fbuo, Fpull: Fpull, status: status };
+      var status = frac <= 0.001 ? '在空气中（未浸入）' : (frac < 0.995 ? ('部分浸入 ' + Math.round(frac * 100) + '%') : (S.depthRatio > 1.1 ? '完全浸没 · 深水区（浮力不变！）' : '刚好完全浸没'));
+      return { liq: liq, G: G, topY: topY, waterSurfY: waterSurfY, frac: frac, vDis: vDis, Fbuo: Fbuo, Fpull: Fpull, status: status };
     }
 
     function calcShip() {
@@ -282,12 +294,12 @@ PHYS.registerExperiment('buoyancy', {
           '<div class="panel-sec">' +
             '<h5>称重法实验调节</h5>' +
             '<div class="ctrl-row"><span>液体种类</span><div class="seg" id="buo-liq"><button data-l="water">清水(1.0)</button><button data-l="salt">盐水(1.2)</button><button data-l="alcohol">酒精(0.8)</button></div></div>' +
-            '<div class="ctrl-row"><span>浸入深度</span><div class="slider-wrap"><input id="buo-dep" type="range" min="0" max="1.75" step="0.05"><output id="buo-dep-out"></output></div></div>' +
+            '<div class="ctrl-row"><span>浸入深度</span><div class="slider-wrap"><input id="buo-dep" type="range" min="0" max="1.5" step="0.05"><output id="buo-dep-out"></output></div></div>' +
             '<div style="display:flex;gap:6px;margin:6px 0;">' +
               '<button class="btn small" data-pos="0" style="flex:1;">空气中</button>' +
-              '<button class="btn small" data-pos="0.5" style="flex:1;">半浸</button>' +
+              '<button class="btn small" data-pos="0.6" style="flex:1;">半浸</button>' +
               '<button class="btn small" data-pos="1" style="flex:1;">刚浸没</button>' +
-              '<button class="btn small" data-pos="1.65" style="flex:1;">深水处</button>' +
+              '<button class="btn small" data-pos="1.45" style="flex:1;">深水处</button>' +
             '</div>' +
             '<label class="toggle"><span>显示 3D 浮力/重力矢量</span><input type="checkbox" id="buo-arr" checked></label>' +
           '</div>' +
@@ -381,10 +393,12 @@ PHYS.registerExperiment('buoyancy', {
 
       if (S.scene === 'lab') {
         var p = calcLab();
-        beaker.setLiquid(11.0 + p.frac * 1.4, S.liquid);
-        var topY = 17.8 - S.depthRatio * 6.4;
-        blockGroup.position.set(2, topY, 0);
-        labScale.group.position.set(2, topY + 12.8, 0);
+        beaker.setLiquid(p.waterSurfY - 0.4, S.liquid);
+        blockGroup.position.set(2, p.topY, 0);
+        // 反向精算测力计外壳高度，使挂钩底端正好扣住金属块顶部提环，同时铁架台横杆精准穿过测力计顶部吊环！
+        var hookOffset = 9.25 + (Math.max(0, Math.min(5.6, p.Fpull)) / 5) * 7.6 * 0.42;
+        labScale.group.position.set(2, p.topY + 0.55 + hookOffset, 0);
+        stand.setArmY(labScale.group.position.y + labScale.ringOffsetY);
 
         labMain.set('F浮 = ' + p.Fbuo.toFixed(2) + ' N (' + p.liq.name + ')');
         labSec.set('测力计示数 F拉 = ' + p.Fpull.toFixed(2) + ' N');
@@ -450,6 +464,9 @@ PHYS.registerExperiment('buoyancy', {
         var p = calcLab();
         curF += (p.Fpull - curF) * Math.min(1, dt * 10);
         labScale.setForce(curF);
+        var hookOffset = 9.25 + (Math.max(0, Math.min(5.6, curF)) / 5) * 7.6 * 0.42;
+        labScale.group.position.set(2, p.topY + 0.55 + hookOffset, 0);
+        stand.setArmY(labScale.group.position.y + labScale.ringOffsetY);
         if (S.showArrows) {
           var midY = blockGroup.position.y - 3.2;
           labArrG.setVector(new T.Vector3(2, midY, 2.6), new T.Vector3(0, -1, 0), 5.5);

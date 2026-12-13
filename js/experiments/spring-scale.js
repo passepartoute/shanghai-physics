@@ -56,13 +56,14 @@ PHYS.registerExperiment('spring-scale', {
     var scene = stage.scene;
 
     scene.add(mk.makeTable(44, 28));
-    var stand = mk.makeStand(34);
+    var stand = mk.makeStand(36);
     stand.position.set(-2, 0, 0);
     scene.add(stand);
 
     var scale = mk.makeSpringScale();
     scale.group.position.set(2, 26, 0);
     scene.add(scale.group);
+    stand.setArmY(scale.group.position.y + scale.ringOffsetY);
 
     // 钩码串组
     var weightsGroup = new T.Group();

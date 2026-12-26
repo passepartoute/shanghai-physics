@@ -101,9 +101,9 @@ PHYS.registerLesson({
         '<rect x="' + (cx - boxW / 2) + '" y="' + boxY.toFixed(1) + '" width="' + boxW + '" height="' + boxH + '" rx="6" fill="#64748b" stroke="#1e293b" stroke-width="2"/>' +
         '<circle cx="' + cx + '" cy="' + cy.toFixed(1) + '" r="3.5" fill="#fff"/>' +
         '<line x1="' + (cx - 10) + '" y1="' + cy.toFixed(1) + '" x2="' + (cx - 10) + '" y2="' + (cy - lenF).toFixed(1) + '" stroke="#0d9488" stroke-width="3" marker-end="url(#m06-t)"/>' +
-        '<text x="' + (cx - 18) + '" y="' + Math.max(18, cy - lenF + 6).toFixed(1) + '" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f766e">F浮=' + Fb.toFixed(2) + 'N</text>' +
-        '<line x1="' + (cx + 10) + '" y1="' + cy.toFixed(1) + '" x2="' + (cx + 10) + '" y2="' + Math.min(206, cy + lenG).toFixed(1) + '" stroke="#dc2626" stroke-width="3" marker-end="url(#m06-r)"/>' +
-        '<text x="' + (cx + 18) + '" y="' + Math.min(204, cy + lenG).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#dc2626">G=' + G.toFixed(2) + 'N</text>' +
+        '<text x="' + (cx - 42) + '" y="' + Math.max(22, cy - lenF + 6).toFixed(1) + '" text-anchor="end" font-size="11.5" font-weight="800" fill="#0f766e">F浮=' + Fb.toFixed(2) + 'N</text>' +
+        '<line x1="' + (cx + 10) + '" y1="' + cy.toFixed(1) + '" x2="' + (cx + 10) + '" y2="' + Math.min(182, cy + lenG).toFixed(1) + '" stroke="#dc2626" stroke-width="3" marker-end="url(#m06-r)"/>' +
+        '<text x="' + (cx + 42) + '" y="' + Math.min(180, cy + lenG).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#dc2626">G=' + G.toFixed(2) + 'N</text>' +
         '<text x="170" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">液体：' + liqObj.name + ' · 物块 V = 100 cm³</text>';
 
       el.querySelector('#m06-info').innerHTML =
@@ -505,10 +505,10 @@ PHYS.registerLesson({
         '<text x="48" y="24" font-size="11" font-weight="700" fill="#334155">U/V</text>' +
         /* R1: U1 = 10 * I (蓝线上扬) */
         '<line x1="' + gx(0) + '" y1="' + gy(0) + '" x2="' + gx(0.6) + '" y2="' + gy(6) + '" stroke="#2563eb" stroke-width="2.6"/>' +
-        '<text x="224" y="48" font-size="11" font-weight="800" fill="#2563eb">R₁(V₁)</text>' +
+        '<text x="206" y="34" font-size="11" font-weight="800" fill="#2563eb">R₁(V₁)</text>' +
         /* R2: U2 = 6 - 10 * I (橙线下倾) */
         '<line x1="' + gx(0) + '" y1="' + gy(6) + '" x2="' + gx(0.6) + '" y2="' + gy(0) + '" stroke="#ea7a12" stroke-width="2.6"/>' +
-        '<text x="58" y="48" font-size="11" font-weight="800" fill="#ea7a12">R₂(V₂)</text>' +
+        '<text x="72" y="34" font-size="11" font-weight="800" fill="#ea7a12">R₂(V₂)</text>' +
         /* 当前电流竖线及双点 */
         '<line x1="' + gx(I).toFixed(1) + '" y1="176" x2="' + gx(I).toFixed(1) + '" y2="32" stroke="#94a3b8" stroke-dasharray="4 3"/>' +
         '<circle cx="' + gx(I).toFixed(1) + '" cy="' + gy(U1).toFixed(1) + '" r="5.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>' +
@@ -712,7 +712,7 @@ PHYS.registerLesson({
           '<div class="lc-split">' +
             '<div class="lc-svg-box"><svg viewBox="0 0 340 205">' +
               '<rect x="44" y="56" width="252" height="106" fill="none" stroke="#334155" stroke-width="2.2"/>' +
-              '<rect x="130" y="150" width="80" height="24" fill="#fff"/>' +
+              '<rect x="108" y="148" width="124" height="28" rx="8" fill="#fff5f5" stroke="#fca5a5" stroke-width="1.5"/>' +
               '<text x="170" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">220 V 家庭电源</text>' +
               /* R1 始终工作 */
               '<rect x="78" y="46" width="66" height="20" rx="3" fill="' + (s2Closed ? '#fecaca' : '#fef3c7') + '" stroke="#dc2626" stroke-width="2"/>' +
@@ -839,8 +839,8 @@ PHYS.registerLesson({
             '<button class="chip ' + (u === 7 ? 'active' : '') + '" data-u="7">放大镜 (u=7)</button>' +
           '</div>';
 
-        // 坐标映射：光心 O = (330, 115)，1 cm = 8.5 px
-        var ox = 330, oy = 115, scale = 8.5, hObj = 44;
+        // 坐标映射：光心 O = (330, 128)，1 cm = 8.5 px（留足上方虚像空间）
+        var ox = 330, oy = 128, scale = 8.5, hObj = 30;
         var objX = ox - u * scale;
         var objTipY = oy - hObj;
         var fL = ox - f * scale, fR = ox + f * scale;
@@ -881,8 +881,8 @@ PHYS.registerLesson({
             desc = '✅ <strong>u = ' + u + ' cm，像距 v = ' + v.toFixed(1) + ' cm</strong> → 成<strong>' + kind + '</strong>。红线（平行过焦）、蓝线（过光心不变）、绿线（过焦平行）三线精准交于像尖！';
           } else {
             // 虚像（u < f）：右侧真实光线发散，左侧虚线反向延长相交
-            var vImgX = Math.max(24, imgX);
-            var vImgTipY = Math.max(18, imgTipY);
+            var vImgX = Math.max(30, imgX);
+            var vImgTipY = Math.max(24, imgTipY);
             var rightEnd1Y = objTipY + ((220) / (f * scale)) * hObj;
             var rightEnd2Y = oy + (220 / (u * scale)) * hObj;
             raysSvg =
@@ -894,33 +894,35 @@ PHYS.registerLesson({
               '<line x1="' + objX.toFixed(1) + '" y1="' + objTipY + '" x2="' + vImgX.toFixed(1) + '" y2="' + vImgTipY.toFixed(1) + '" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4"/>' +
               /* 虚像虚线箭头 */
               '<line x1="' + vImgX.toFixed(1) + '" y1="' + oy + '" x2="' + vImgX.toFixed(1) + '" y2="' + vImgTipY.toFixed(1) + '" stroke="#ea7a12" stroke-width="3.6" stroke-dasharray="5 3"/>' +
-              '<text x="' + (vImgX - 6).toFixed(1) + '" y="' + Math.max(16, vImgTipY - 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#ea7a12">正立放大虚像</text>';
+              '<text x="' + (vImgX + 8).toFixed(1) + '" y="' + Math.max(18, vImgTipY + 12).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#ea7a12">正立放大虚像</text>';
             desc = '🔍 <strong>u = ' + u + ' cm &lt; f (10 cm)</strong> → 右侧折射光线发散不会相交，把折射光线<strong>反向延长（虚线）</strong>在同侧交于一点，成<strong>正立、放大的虚像（放大镜）</strong>！';
           }
         }
 
         stage.innerHTML =
           '<label class="lc-slider-row" style="margin-bottom:10px;"><span>拖动蜡烛物距 u（f = 10 cm）</span><input id="m11-u" type="range" min="5" max="32" step="1" value="' + u + '"><output>' + u + ' cm</output></label>' +
-          '<div class="lc-svg-box"><svg viewBox="0 0 660 220">' +
+          '<div class="lc-svg-box">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;font-weight:700;padding:2px 6px 6px;border-bottom:1px solid #f1f5f9;margin-bottom:4px;">' +
+              '<span style="color:#dc2626;">━ 红：平行主光轴 → 过焦点 F</span>' +
+              '<span style="color:#2563eb;">━ 蓝：过光心 O 方向不变</span>' +
+              '<span style="color:#0d9488;">━ 绿：过焦点 F → 平行射出</span>' +
+            '</div>' +
+            '<svg viewBox="0 0 660 226">' +
             '<line x1="16" y1="' + oy + '" x2="644" y2="' + oy + '" stroke="#94a3b8" stroke-dasharray="6 4"/>' +
             /* 凸透镜双箭头符号 */
-            '<line x1="' + ox + '" y1="22" x2="' + ox + '" y2="208" stroke="#0284c7" stroke-width="3"/>' +
-            '<polyline points="' + (ox - 8) + ',32 ' + ox + ',22 ' + (ox + 8) + ',32" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
-            '<polyline points="' + (ox - 8) + ',198 ' + ox + ',208 ' + (ox + 8) + ',198" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
+            '<line x1="' + ox + '" y1="16" x2="' + ox + '" y2="214" stroke="#0284c7" stroke-width="3"/>' +
+            '<polyline points="' + (ox - 8) + ',26 ' + ox + ',16 ' + (ox + 8) + ',26" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
+            '<polyline points="' + (ox - 8) + ',204 ' + ox + ',214 ' + (ox + 8) + ',204" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
             /* 焦点与二倍焦距点 */
-            '<circle cx="' + fL + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fL + '" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
-            '<circle cx="' + fR + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fR + '" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
-            '<circle cx="' + f2L + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2L + '" y="132" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
-            '<circle cx="' + f2R + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2R + '" y="132" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
-            '<text x="' + (ox + 8) + '" y="132" font-size="11" font-weight="700" fill="#0284c7">O</text>' +
+            '<circle cx="' + fL + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fL + '" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
+            '<circle cx="' + fR + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fR + '" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
+            '<circle cx="' + f2L + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2L + '" y="145" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
+            '<circle cx="' + f2R + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2R + '" y="145" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
+            '<text x="' + (ox + 8) + '" y="145" font-size="11" font-weight="700" fill="#0284c7">O</text>' +
             /* 物体箭头 */
             '<line x1="' + objX.toFixed(1) + '" y1="' + oy + '" x2="' + objX.toFixed(1) + '" y2="' + objTipY + '" stroke="#0f172a" stroke-width="4"/>' +
             '<polygon points="' + (objX - 5).toFixed(1) + ',' + (objTipY + 8) + ' ' + (objX + 5).toFixed(1) + ',' + (objTipY + 8) + ' ' + objX.toFixed(1) + ',' + objTipY + '" fill="#0f172a"/>' +
             raysSvg +
-            /* 图例 */
-            '<text x="20" y="20" font-size="11" font-weight="700" fill="#dc2626">━ 红：平行主光轴 → 过焦点 F</text>' +
-            '<text x="200" y="20" font-size="11" font-weight="700" fill="#2563eb">━ 蓝：过光心 O 方向不变</text>' +
-            '<text x="368" y="20" font-size="11" font-weight="700" fill="#0d9488">━ 绿：过焦点 F → 平行射出</text>' +
           '</svg></div>' +
           '<div class="lc-note" style="margin-top:10px;">' + desc + '</div>';
 
@@ -961,7 +963,7 @@ PHYS.registerLesson({
             '<text x="462" y="180" font-size="12" font-weight="800" fill="#0f766e">视网膜</text>' +
             /* 晶状体 */
             '<ellipse cx="305" cy="105" rx="14" ry="42" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
-            '<text x="305" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">晶状体</text>' +
+            '<text x="278" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">晶状体</text>' +
             glassSvg +
             /* 上下两条光线 */
             '<polyline points="40,64 200,64 305,' + midYTop + ' ' + em.fx + ',105" fill="none" stroke="#dc2626" stroke-width="2.4"/>' +

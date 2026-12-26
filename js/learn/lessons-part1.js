@@ -259,15 +259,17 @@ PHYS.registerLesson({
         pts.push(x + ',' + y.toFixed(1));
       }
 
-      // 标出振幅高度线与单周期宽度
+      // 标出振幅高度线（动态锚定第一个正弦波峰正下方）与单周期宽度
       var periodW = 592 / freq;
+      var crestX = 24 + periodW / 4;
       var ann = '';
       if (timbre !== 'noise') {
         ann =
-          '<line x1="60" y1="95" x2="60" y2="' + (95 - amp) + '" stroke="#fb923c" stroke-width="2" stroke-dasharray="3 2"/>' +
-          '<text x="66" y="' + (95 - amp / 2 + 4) + '" fill="#fdba74" font-size="11.5" font-weight="700">振幅 A（决定响度）</text>' +
-          '<line x1="24" y1="172" x2="' + (24 + periodW).toFixed(1) + '" y2="172" stroke="#38bdf8" stroke-width="2"/>' +
-          '<text x="' + (24 + periodW / 2).toFixed(1) + '" y="166" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">1 个振动周期（越窄频率越高）</text>';
+          '<line x1="' + crestX.toFixed(1) + '" y1="95" x2="' + crestX.toFixed(1) + '" y2="' + (95 - amp) + '" stroke="#fb923c" stroke-width="2" stroke-dasharray="3 2"/>' +
+          '<circle cx="' + crestX.toFixed(1) + '" cy="' + (95 - amp) + '" r="3.5" fill="#fb923c"/>' +
+          '<text x="' + (crestX + 8).toFixed(1) + '" y="' + (95 - amp / 2 + 4).toFixed(1) + '" fill="#fdba74" font-size="11.5" font-weight="700">振幅 A（决定响度）</text>' +
+          '<line x1="24" y1="174" x2="' + (24 + periodW).toFixed(1) + '" y2="174" stroke="#38bdf8" stroke-width="2"/>' +
+          '<text x="' + (24 + periodW / 2).toFixed(1) + '" y="168" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">1 个振动周期（越窄频率越高）</text>';
       }
 
       svg.innerHTML = grid +
@@ -344,7 +346,7 @@ PHYS.registerLesson({
               return '<button class="chip ' + (k === active ? 'active' : '') + '" data-k="' + k + '">' + c.name + '（' + c.dir + '）</button>';
             }).join('') +
           '</div>' +
-          '<div class="lc-svg-box"><svg id="m03-tri" viewBox="0 0 360 210"></svg></div>' +
+          '<div class="lc-svg-box"><svg id="m03-tri" viewBox="0 0 380 215"></svg></div>' +
           '<div class="lc-note" id="m03-info" style="margin-top:10px;"></div>' +
         '</div>' +
         '<div>' +
@@ -377,15 +379,15 @@ PHYS.registerLesson({
           '<marker id="m03-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#dc2626"/></marker>' +
           '<marker id="m03-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>' +
         '</defs>' +
-        '<rect x="24" y="138" width="76" height="44" rx="12" fill="#eef4ff" stroke="#2563eb" stroke-width="2"/><text x="62" y="165" text-anchor="middle" font-weight="800" fill="#1e3a8a">固态</text>' +
-        '<rect x="260" y="138" width="76" height="44" rx="12" fill="#e6f6f4" stroke="#0d9488" stroke-width="2"/><text x="298" y="165" text-anchor="middle" font-weight="800" fill="#115e59">液态</text>' +
-        '<rect x="142" y="16" width="76" height="44" rx="12" fill="#fff3e3" stroke="#ea7a12" stroke-width="2"/><text x="180" y="43" text-anchor="middle" font-weight="800" fill="#9a3412">气态</text>' +
-        arr('melt',  'M 106 152 L 252 152', 180, 145, '熔化（吸热）', true) +
-        arr('freez', 'M 254 168 L 108 168', 180, 186, '凝固（放热）', false) +
-        arr('vapor', 'M 284 134 L 214 66',  272, 92,  '汽化（吸热）', true) +
-        arr('liq',   'M 200 66 L 268 134',  214, 110, '液化（放热）', false) +
-        arr('sub',   'M 76 134 L 146 66',   88,  92,  '升华（吸热）', true) +
-        arr('dep',   'M 160 66 L 92 134',   146, 110, '凝华（放热）', false);
+        '<rect x="18" y="144" width="76" height="44" rx="12" fill="#eef4ff" stroke="#2563eb" stroke-width="2"/><text x="56" y="171" text-anchor="middle" font-weight="800" fill="#1e3a8a">固态</text>' +
+        '<rect x="286" y="144" width="76" height="44" rx="12" fill="#e6f6f4" stroke="#0d9488" stroke-width="2"/><text x="324" y="171" text-anchor="middle" font-weight="800" fill="#115e59">液态</text>' +
+        '<rect x="152" y="14" width="76" height="44" rx="12" fill="#fff3e3" stroke="#ea7a12" stroke-width="2"/><text x="190" y="41" text-anchor="middle" font-weight="800" fill="#9a3412">气态</text>' +
+        arr('melt',  'M 100 158 L 278 158', 190, 151, '熔化（吸热）', true) +
+        arr('freez', 'M 280 174 L 102 174', 190, 193, '凝固（放热）', false) +
+        arr('vapor', 'M 314 140 L 234 62',  308, 92,  '汽化（吸热）', true) +
+        arr('liq',   'M 218 64 L 296 140',  236, 118, '液化（放热）', false) +
+        arr('sub',   'M 66 140 L 146 62',   72,  92,  '升华（吸热）', true) +
+        arr('dep',   'M 162 64 L 84 140',   144, 118, '凝华（放热）', false);
 
       el.querySelector('#m03-info').innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">' +

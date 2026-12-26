@@ -146,14 +146,137 @@ PHYS.registerLesson({
   mount: function (el) {
     var tab = 'lever'; // lever | pulley
     var angleDeg = 90; // 25..155
-    var pulleyIdx = 2; // 0..3
+    var pulleyIdx = 1; // 0..3
+    var liftH = 0;     // 0..1.0 m 重物上升高度演示
 
     var pulleys = [
-      { name: '定滑轮 (n = 1)', n: 1, gObj: 100, gMov: 0, dir: '向下拉（改方向）', note: '定滑轮本质是等臂杠杆：不省力（F = G），不省距离（s = h），但能改变施力方向。' },
-      { name: '单动滑轮 (n = 2)', n: 2, gObj: 100, gMov: 20, dir: '向上拉', note: '动滑轮省一半力但费一倍距离：不计绳重摩擦时 F = (G物 + G动)/2 = 60 N，绳端移动 s = 2h，机械效率 η = G物/(G物+G动) = 83.3%。' },
-      { name: '一动一定滑轮组 (n = 3)', n: 3, gObj: 120, gMov: 30, dir: '向上拉（奇动偶定）', note: '绳头系在动滑轮挂钩上，共 3 股绳承担动滑轮！F = (120 + 30)/3 = 50 N，上升 1 m 需拉绳 3 m，η = 120/150 = 80.0%。' },
-      { name: '两动两定滑轮组 (n = 4)', n: 4, gObj: 200, gMov: 40, dir: '向下拉（奇动偶定）', note: '绳头系在定滑轮挂钩上，共 4 股绳承担动滑轮！F = (200 + 40)/4 = 60 N，拉绳 4 m 重物才升 1 m，η = 200/240 = 83.3%。' }
+      { name: '定滑轮 (n = 1)', n: 1, gObj: 100, gMov: 0, dir: '向下拉（改方向）', note: '只有 1 个固定在天花板的定滑轮：不省力（F = G = 100 N），不省距离（s = h），但能改变施力方向。右侧向下拉的自由端绕过定滑轮，承担重物的只有左侧 1 股绳！' },
+      { name: '单动滑轮 (n = 2)', n: 2, gObj: 100, gMov: 20, dir: '向上拉', note: '只有 1 个随重物一起升降的动滑轮（无定滑轮）：左端绳头固定在天花板，绕过动滑轮后向上拉，截线切开左右 2 股绳！F = (100+20)/2 = 60 N，s = 2h，η = 100/120 = 83.3%。' },
+      { name: '一动一定滑轮组 (n = 3)', n: 3, gObj: 120, gMov: 30, dir: '向上拉（奇动偶定）', note: 'n = 3 为奇数（奇动），绳头系在动滑轮上方挂钩！顺着绕过定滑轮→动滑轮→向上拉出，红虚截线正好切开 3 股承重绳：F = (120+30)/3 = 50 N，s = 3h，η = 80.0%。' },
+      { name: '两动两定滑轮组 (n = 4)', n: 4, gObj: 200, gMov: 40, dir: '向下拉（奇动偶定）', note: 'n = 4 为偶数（偶定），绳头系在定滑轮下方挂钩！最后绕过最外侧定滑轮向下拉的蓝色自由端只改变方向、不计入承重股数，红虚截线数出 4 股：F = (200+40)/4 = 60 N，s = 4h。' }
     ];
+
+    function buildPulleySvg(idx, h) {
+      var dy = h * 24; // 重物上移像素
+      var defs =
+        '<defs>' +
+          '<marker id="m07-fp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>' +
+        '</defs>';
+      var ceiling = '<rect x="52" y="14" width="256" height="10" rx="4" fill="#475569"/>';
+
+      function wheel(cx, cy, r, isMov) {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (isMov ? '#dbeafe' : '#f1f5f9') + '" stroke="' + (isMov ? '#2563eb' : '#334155') + '" stroke-width="2.4"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + Math.max(4, r * 0.24) + '" fill="' + (isMov ? '#1d4ed8' : '#334155') + '"/>';
+      }
+      function dot(x, y, num) {
+        var nx = Number(x), ny = Number(y);
+        return '<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="8" fill="#dc2626"/>' +
+          '<text x="' + nx.toFixed(1) + '" y="' + (ny + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">' + num + '</text>';
+      }
+      function weightBox(cx, topY, gVal) {
+        return '<rect x="' + (cx - 30) + '" y="' + topY.toFixed(1) + '" width="60" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>' +
+          '<text x="' + cx + '" y="' + (topY + 20).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">G=' + gVal + 'N</text>';
+      }
+
+      if (idx === 0) {
+        /* 1. 定滑轮 (n = 1) */
+        var wY = 176 - dy;
+        var fEnd = 148 + dy;
+        return '<svg viewBox="0 0 360 236">' + defs + ceiling +
+          '<line x1="168" y1="24" x2="168" y2="68" stroke="#334155" stroke-width="4"/>' +
+          '<path d="M 146 ' + wY.toFixed(1) + ' L 146 68 A 22 22 0 0 1 190 68 L 190 ' + fEnd.toFixed(1) + '" fill="none" stroke="#ea7a12" stroke-width="3" stroke-linecap="round"/>' +
+          wheel(168, 68, 22, false) +
+          '<text x="198" y="64" font-size="11.5" font-weight="800" fill="#334155">定滑轮</text>' +
+          '<text x="198" y="79" font-size="10.5" fill="#64748b">(轴固定不动)</text>' +
+          '<line x1="190" y1="' + fEnd.toFixed(1) + '" x2="190" y2="' + (fEnd + 28).toFixed(1) + '" stroke="#2563eb" stroke-width="3" marker-end="url(#m07-fp)"/>' +
+          '<text x="200" y="' + (fEnd + 16).toFixed(1) + '" font-size="12" font-weight="800" fill="#2563eb">F ↓ (100N)</text>' +
+          '<text x="200" y="' + (fEnd + 31).toFixed(1) + '" font-size="10.5" fill="#64748b">自由端下移 s=' + h.toFixed(1) + 'm</text>' +
+          weightBox(146, wY, 100) +
+          '<line x1="108" y1="126" x2="176" y2="126" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>' +
+          dot(146, 126, '1') +
+          '<text x="102" y="130" text-anchor="end" font-size="11" font-weight="800" fill="#dc2626">仅 1 股承重</text>' +
+        '</svg>';
+      }
+
+      if (idx === 1) {
+        /* 2. 单动滑轮 (n = 2) —— 无定滑轮！标签与截线彻底错开 */
+        var cy = 148 - dy;
+        var wY2 = cy + 36;
+        var cutY2 = Math.min(110, cy - 38);
+        var fTop = Math.max(36, 62 - dy * 0.8);
+        return '<svg viewBox="0 0 360 236">' + defs + ceiling +
+          '<circle cx="144" cy="26" r="4.5" fill="#0f172a"/>' +
+          '<text x="134" y="39" text-anchor="end" font-size="11" font-weight="700" fill="#334155">绳头固定</text>' +
+          '<path d="M 144 26 L 144 ' + cy.toFixed(1) + ' A 24 24 0 0 0 192 ' + cy.toFixed(1) + ' L 192 ' + fTop.toFixed(1) + '" fill="none" stroke="#ea7a12" stroke-width="3" stroke-linecap="round"/>' +
+          '<line x1="168" y1="' + cy.toFixed(1) + '" x2="168" y2="' + wY2.toFixed(1) + '" stroke="#2563eb" stroke-width="3.5"/>' +
+          wheel(168, cy, 24, true) +
+          '<text x="202" y="' + (cy - 2).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#1d4ed8">动滑轮</text>' +
+          '<text x="202" y="' + (cy + 13).toFixed(1) + '" font-size="10.5" fill="#64748b">(随重物升降)</text>' +
+          '<line x1="192" y1="' + (fTop + 12).toFixed(1) + '" x2="192" y2="' + Math.max(20, fTop - 16).toFixed(1) + '" stroke="#2563eb" stroke-width="3" marker-end="url(#m07-fp)"/>' +
+          '<text x="204" y="' + (fTop - 2).toFixed(1) + '" font-size="12" font-weight="800" fill="#2563eb">F ↑ (60N)</text>' +
+          '<text x="204" y="' + (fTop + 13).toFixed(1) + '" font-size="10.5" fill="#64748b">绳端上移 s=' + (2 * h).toFixed(1) + 'm</text>' +
+          weightBox(168, wY2, 100) +
+          '<line x1="112" y1="' + cutY2.toFixed(1) + '" x2="224" y2="' + cutY2.toFixed(1) + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>' +
+          dot(144, cutY2, '1') + dot(192, cutY2, '2') +
+          '<text x="230" y="' + (cutY2 + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#dc2626">数出 n=2 股</text>' +
+        '</svg>';
+      }
+
+      if (idx === 2) {
+        /* 3. 一动一定滑轮组 (n = 3，奇动：绳头系在动滑轮上方挂钩) */
+        var fy = 56, my = 152 - dy;
+        var hookY = my - 28;
+        var wY3 = my + 32;
+        var cutY = (fy + my) / 2 + 4;
+        var fTip = Math.max(24, 52 - dy * 0.9);
+        var x1 = 144 - ((my - cutY) / (my - (fTip + 16))) * 18;
+        var x2 = 164 - ((hookY - cutY) / (hookY - fy)) * 20;
+        var x3 = 184;
+        return '<svg viewBox="0 0 360 236">' + defs + ceiling +
+          '<line x1="164" y1="24" x2="164" y2="' + fy + '" stroke="#334155" stroke-width="3.8"/>' +
+          '<line x1="164" y1="' + hookY.toFixed(1) + '" x2="164" y2="' + wY3.toFixed(1) + '" stroke="#2563eb" stroke-width="3.5"/>' +
+          '<circle cx="164" cy="' + hookY.toFixed(1) + '" r="4" fill="#0f172a"/>' +
+          '<path d="M 164 ' + hookY.toFixed(1) + ' L 144 ' + fy + ' A 20 20 0 0 1 184 ' + fy + ' L 184 ' + my.toFixed(1) + ' A 20 20 0 0 1 144 ' + my.toFixed(1) + ' L 126 ' + (fTip + 16).toFixed(1) + '" fill="none" stroke="#ea7a12" stroke-width="2.8" stroke-linecap="round"/>' +
+          wheel(164, fy, 20, false) +
+          wheel(164, my, 20, true) +
+          '<text x="192" y="58" font-size="11.5" font-weight="800" fill="#334155">定滑轮</text>' +
+          '<text x="192" y="' + (my + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#1d4ed8">动滑轮</text>' +
+          '<line x1="126" y1="' + (fTip + 18).toFixed(1) + '" x2="122" y2="' + Math.max(14, fTip - 10).toFixed(1) + '" stroke="#2563eb" stroke-width="3" marker-end="url(#m07-fp)"/>' +
+          '<text x="114" y="' + (fTip + 10).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="800" fill="#2563eb">F ↑ (50N)</text>' +
+          '<text x="114" y="' + (fTip + 25).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748b">上拉 s=' + (3 * h).toFixed(1) + 'm</text>' +
+          weightBox(164, wY3, 120) +
+          '<line x1="108" y1="' + cutY.toFixed(1) + '" x2="216" y2="' + cutY.toFixed(1) + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>' +
+          dot(x1, cutY, '1') + dot(x2, cutY, '2') + dot(x3, cutY, '3') +
+          '<text x="222" y="' + (cutY + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#dc2626">数出 n=3 股</text>' +
+        '</svg>';
+      }
+
+      /* 4. 两动两定滑轮组 (n = 4，偶定：绳头系在定滑轮下方挂钩) */
+      var myTop = 148 - dy * 0.85, myBot = 178 - dy * 0.85;
+      var wY4 = myBot + 24;
+      var cutY4 = 122 - dy * 0.35;
+      var freeEndY = 148 + dy * 1.1;
+      return '<svg viewBox="0 0 360 242">' + defs + ceiling +
+        '<line x1="176" y1="24" x2="176" y2="104" stroke="#334155" stroke-width="3.6"/>' +
+        '<circle cx="176" cy="104" r="4" fill="#0f172a"/>' +
+        '<line x1="176" y1="' + myTop.toFixed(1) + '" x2="176" y2="' + wY4.toFixed(1) + '" stroke="#2563eb" stroke-width="3.6"/>' +
+        '<path d="M 176 104 L 162 ' + myTop.toFixed(1) + ' A 14 14 0 0 0 190 ' + myTop.toFixed(1) + ' L 190 82 A 14 14 0 0 0 162 82 L 146 ' + myBot.toFixed(1) + ' A 30 30 0 0 0 206 ' + myBot.toFixed(1) + ' L 206 50 A 30 30 0 0 0 146 50 L 116 ' + freeEndY.toFixed(1) + '" fill="none" stroke="#ea7a12" stroke-width="2.5" stroke-linecap="round"/>' +
+        wheel(176, 50, 30, false) +
+        wheel(176, 82, 14, false) +
+        wheel(176, myBot, 30, true) +
+        wheel(176, myTop, 14, true) +
+        '<text x="214" y="54" font-size="11.5" font-weight="800" fill="#334155">双定滑轮</text>' +
+        '<text x="214" y="' + (myBot + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#1d4ed8">双动滑轮</text>' +
+        '<line x1="116" y1="' + freeEndY.toFixed(1) + '" x2="110" y2="' + (freeEndY + 26).toFixed(1) + '" stroke="#2563eb" stroke-width="3" marker-end="url(#m07-fp)"/>' +
+        '<text x="104" y="' + (freeEndY + 12).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="800" fill="#2563eb">F ↓ (60N)</text>' +
+        '<text x="104" y="' + (freeEndY + 27).toFixed(1) + '" text-anchor="end" font-size="10" fill="#64748b">绕定滑轮下移</text>' +
+        '<text x="104" y="' + (freeEndY + 40).toFixed(1) + '" text-anchor="end" font-size="10" font-weight="700" fill="#64748b">(不计入 n)</text>' +
+        weightBox(176, wY4, 200) +
+        '<line x1="138" y1="' + cutY4.toFixed(1) + '" x2="224" y2="' + cutY4.toFixed(1) + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>' +
+        dot(154, cutY4, '1') + dot(170, cutY4, '2') + dot(190, cutY4, '3') + dot(206, cutY4, '4') +
+        '<text x="230" y="' + (cutY4 + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#dc2626">数出 n=4 股</text>' +
+      '</svg>';
+    }
 
     el.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">' +
@@ -234,43 +357,36 @@ PHYS.registerLesson({
         var F = (p.gObj + p.gMov) / p.n;
         var eta = (p.gObj / (p.gObj + p.gMov)) * 100;
 
-        // 简明滑轮股数示意图
-        var strands = '';
-        for (var i = 0; i < p.n; i++) {
-          var sx = 128 + i * (84 / Math.max(1, p.n - 1));
-          if (p.n === 1) sx = 170;
-          strands += '<line x1="' + sx.toFixed(1) + '" y1="46" x2="' + sx.toFixed(1) + '" y2="142" stroke="#ea7a12" stroke-width="2.6"/>';
-        }
         stage.innerHTML =
           '<div class="lc-split">' +
-            '<div class="lc-svg-box"><svg viewBox="0 0 340 215">' +
-              '<rect x="70" y="20" width="200" height="10" rx="4" fill="#475569"/>' +
-              strands +
-              '<circle cx="170" cy="48" r="16" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/><text x="170" y="52" text-anchor="middle" font-size="10.5" font-weight="800">定</text>' +
-              (p.n > 1 ? '<circle cx="170" cy="142" r="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="170" y="146" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e40af">动</text>' : '') +
-              /* 隔离虚线：切开看承担动滑轮的绳子数 */
-              '<line x1="92" y1="98" x2="248" y2="98" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>' +
-              '<text x="252" y="102" font-size="11.5" font-weight="800" fill="#dc2626">截线数出 n=' + p.n + ' 股</text>' +
-              '<rect x="142" y="168" width="56" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>' +
-              '<text x="170" y="188" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">G=' + p.gObj + 'N</text>' +
-            '</svg></div>' +
+            '<div>' +
+              '<div class="lc-svg-box" id="m07-pulley-svg">' + buildPulleySvg(pulleyIdx, liftH) + '</div>' +
+              '<label class="lc-slider-row" style="margin-top:8px;"><span>拉动演示 · 重物上升 h</span><input id="m07-lift" type="range" min="0" max="1" step="0.1" value="' + liftH + '"><output id="m07-lift-out">' + liftH.toFixed(1) + ' m</output></label>' +
+            '</div>' +
             '<div>' +
               '<div class="lc-metrics" style="grid-template-columns:1fr 1fr;">' +
                 '<div class="lc-metric"><span>承担绳股数 n</span><strong style="color:var(--orange)">' + p.n + ' 股</strong></div>' +
                 '<div class="lc-metric"><span>自由端拉力 F</span><strong style="color:var(--blue)">' + F.toFixed(1) + ' N</strong></div>' +
-                '<div class="lc-metric"><span>重物升 1 m 拉绳 s</span><strong>' + p.n + ' m</strong></div>' +
+                '<div class="lc-metric"><span>当前绳端移动 s = nh</span><strong id="m07-s-out">' + (p.n * liftH).toFixed(1) + ' m（升 1m 拉 ' + p.n + 'm）</strong></div>' +
                 '<div class="lc-metric"><span>机械效率 η</span><strong style="color:var(--teal)">' + eta.toFixed(1) + '%</strong></div>' +
               '</div>' +
               '<div class="lc-note" style="margin-top:10px;"><strong>口诀：奇动偶定，截线数 n！</strong>' + p.note + '</div>' +
             '</div>' +
           '</div>';
 
-        subCtrl.addEventListener('click', function (e) {
+        stage.querySelector('#m07-lift').addEventListener('input', function (e) {
+          liftH = parseFloat(e.target.value);
+          stage.querySelector('#m07-pulley-svg').innerHTML = buildPulleySvg(pulleyIdx, liftH);
+          stage.querySelector('#m07-lift-out').textContent = liftH.toFixed(1) + ' m';
+          stage.querySelector('#m07-s-out').textContent = (p.n * liftH).toFixed(1) + ' m（升 1m 拉 ' + p.n + 'm）';
+        });
+        subCtrl.onclick = function (e) {
           var b = e.target.closest('[data-pi]');
           if (!b) return;
           pulleyIdx = parseInt(b.dataset.pi, 10);
+          liftH = 0;
           render();
-        });
+        };
       }
     }
 

@@ -36,12 +36,14 @@ PHYS.ui = (function () {
   }
   function chapterTag(e) {
     var c = PHYS.chapterById(e.chapter);
-    return '沪科版 ' + c.grade + ' 第' + c.no + '章《' + c.title + '》 ' + e.section;
+    return '沪科版（五四制）' + (c.bookCoord || (c.grade + ' 第' + c.no + '章')) + ' · ' + c.title;
   }
   function updateProgress() {
     var n = PHYS.store.masteredCount(), total = PHYS.chapters.length;
-    document.getElementById('nav-progress-fill').style.width = (n / total * 100) + '%';
-    document.getElementById('nav-progress-text').textContent = n + ' / ' + total;
+    var fill = document.getElementById('nav-progress-fill');
+    var txt = document.getElementById('nav-progress-text');
+    if (fill) fill.style.width = (n / total * 100) + '%';
+    if (txt) txt.textContent = n + ' / ' + total;
   }
   return { h: h, esc: esc, toast: toast, modal: modal, chapterTag: chapterTag, updateProgress: updateProgress };
 })();

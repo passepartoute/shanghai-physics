@@ -1,10 +1,10 @@
 /* =========================================================
    视图：知识全景图（#/map）
-   对标沪科版初中物理 20 章知识依赖图谱：
-   - 单击任意章节：点亮直接前置（橙）与直接后续（绿），开启“整链溯源”可追踪整条依赖链
-   - 双击章节（若含已上线实验）：直接进入 3D 互动实验
-   - 支持按主干主线过滤（全部 / 声光 / 力学 / 热学 / 电与磁 / 含必做实验）
-   - 底部附带 20 章“前置基础 ↔ 后续解锁”文字速查总表
+   对标 2024–2026 上海初中物理（五四学制 · 沪科版新教材）：
+   - 顶部双实用入口：🧰 物理公式 & 规律速查箱 + 📚 2026 新旧教材对比抽屉
+   - 5 阶纵列 × 20 核心模块因果依赖图（实线=直接依赖 / 虚线=底层根基或远期辐射）
+   - 下方全宽三栏深度诊断卡：未掌握前置提醒 + 核心考点/公式/易错坑 + 3D 实验直达 + 前置/进阶溯源卡
+   - 底部可折叠 20 模块速查总表（支持一键图谱定位 & 直达实验）
    ========================================================= */
 PHYS.views = PHYS.views || {};
 
@@ -12,27 +12,36 @@ PHYS.views.map = function (root, param) {
   var ui = PHYS.ui;
   var esc = ui.esc;
 
-  // 默认选中节点（优先从 hash 参数或第 4 章《多彩的光》起步，因为凸透镜实验已就绪）
   var selectedId = (param && PHYS.chapterById(param)) ? param : 'c4';
   var fullChain = true;
   var filter = 'all';
+  var diffOpen = false;
+  var tableOpen = true;
 
-  var laneY = {};
-  PHYS.lanes.forEach(function (l) { laneY[l.id] = l.y; });
+  // 5 阶纵列几何参数（viewBox: 1380 × 556）
+  var COL_W = 254, COL_GAP = 19, LEFT_PAD = 17;
+  var NODE_W = 220, NODE_H = 92, ROW_GAP = 20, TOP_START = 74;
 
-  // 预计算每个节点的坐标（中心点）
-  var NODE_W = 112, NODE_H = 54;
-  var pos = {};
-  PHYS.chapters.forEach(function (c) {
-    pos[c.id] = { x: c.x + 28, y: laneY[c.lane] };
+  var colX = {};
+  PHYS.stages.forEach(function (st, idx) {
+    colX[st.id] = LEFT_PAD + idx * (COL_W + COL_GAP);
   });
 
-  // 构建邻接表
+  var pos = {};
+  PHYS.chapters.forEach(function (c) {
+    var x0 = colX[c.stage] + (COL_W - NODE_W) / 2;
+    var y0 = TOP_START + c.row * (NODE_H + ROW_GAP);
+    pos[c.id] = { x: x0 + NODE_W / 2, y: y0 + NODE_H / 2, x0: x0, y0: y0 };
+  });
+
+  // 邻接表
   var directPre = {}, directPost = {};
   PHYS.chapters.forEach(function (c) { directPre[c.id] = []; directPost[c.id] = []; });
   PHYS.deps.forEach(function (d) {
-    directPre[d[1]].push({ id: d[0], reason: d[2] });
-    directPost[d[0]].push({ id: d[1], reason: d[2] });
+    if (directPre[d[1]] && directPost[d[0]]) {
+      directPre[d[1]].push({ id: d[0], reason: d[2] });
+      directPost[d[0]].push({ id: d[1], reason: d[2] });
+    }
   });
 
   function collectChain(startId, adj) {
@@ -50,70 +59,73 @@ PHYS.views.map = function (root, param) {
     return visited;
   }
 
+  var capstoneSet = { c5: 1, c6: 1, c7: 1, c8: 1, c9: 1, c13: 1, c14: 1, c15: 1, c16: 1, c20: 1 };
+
   function filterMatch(c) {
     if (filter === 'all') return true;
-    if (filter === 'has-exp') return PHYS.expsOfChapter(c.id).length > 0;
-    if (filter === 'ready') return PHYS.expsOfChapter(c.id).some(PHYS.isReady);
     if (filter === 'mech') return c.domain === 'motion' || c.domain === 'mech';
-    if (filter === 'wave') return c.domain === 'sound' || c.domain === 'optics';
-    if (filter === 'heat') return c.domain === 'heat';
-    if (filter === 'elec') return c.domain === 'elec' || c.domain === 'mag';
+    if (filter === 'waveheat') return c.domain === 'sound' || c.domain === 'optics' || c.domain === 'heat';
+    if (filter === 'elec') return c.domain === 'elec' || c.domain === 'mag' || c.id === 'c19';
+    if (filter === 'capstone') return !!capstoneSet[c.id];
+    if (filter === 'ready') return PHYS.expsOfChapter(c.id).some(PHYS.isReady);
     return true;
   }
 
   var readyCount = PHYS.experiments.filter(PHYS.isReady).length;
+  var edgeCount = PHYS.deps.length;
 
   root.innerHTML =
     '<div class="page-head">' +
-      '<div class="eyebrow">对标沪科版初中物理（八年级 · 九年级） · 全学段知识依赖框架</div>' +
-      '<h1 class="page-title">初中物理知识依赖全景图：先学谁、靠什么、通往哪，一图看穿</h1>' +
-      '<p class="page-sub">点击任意章节节点，自动点亮它的 <strong style="color:var(--orange)">🟠 前置基础</strong> 与 <strong style="color:var(--teal)">🟢 后续进阶</strong>，并在右侧查看知识点、核心公式、易错点及关联必做实验。' +
-        (readyCount === PHYS.experiments.length
-          ? '<strong>全部 ' + readyCount + ' / ' + PHYS.experiments.length + ' 个课标必做 3D 互动实验已 100% 满贯上线！</strong>'
-          : '目前已嵌入 <strong>' + readyCount + ' / ' + PHYS.experiments.length + '</strong> 个 3D 互动实验，其余实验持续嵌入中。') +
-      '</p>' +
+      '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制 · 沪科版新教材） · 学生自学导航图</div>' +
+      '<h1 class="page-title">2026 上海初中物理知识依赖全景图：先学谁、靠什么、通往哪，一图看穿</h1>' +
+      '<p class="page-sub">覆盖八年级上下册 + 九年级上下册 + 上海中考综合压轴（共 <strong>' + PHYS.chapters.length + ' 大核心模块 × ' + edgeCount + ' 条因果逻辑链</strong>）。卡壳时单击节点看 <strong style="color:var(--orange)">🟠 需先补哪块地基</strong> 与 <strong style="color:var(--teal)">🟢 学完能解锁什么</strong>，联动 <strong>' + readyCount + ' 个 3D 互动实验台</strong>与公式速查箱。</p>' +
+      '<div class="pill-row" style="margin-top:12px;">' +
+        '<button class="btn" id="btn-open-toolbox" style="border-color:#fca5a5;background:#fff5f5;color:#b91c1c;">🧰 物理公式 & 规律速查箱</button>' +
+        '<a class="btn primary" href="#/lab" style="background:var(--teal);border-color:var(--teal);">⚡ 进 3D 互动实验台做实验 →</a>' +
+        '<button class="btn" id="btn-toggle-diff">📚 2026 新旧教材对比 & 备考避坑 ▾</button>' +
+      '</div>' +
+      '<div id="diff-drawer" class="diff-drawer hidden"></div>' +
     '</div>' +
 
-    '<div class="map-layout">' +
-      '<section class="card">' +
-        '<div class="map-toolbar">' +
-          '<span class="label">主线筛选：</span>' +
-          '<div class="pill-row" id="map-filters">' +
-            '<button class="chip active" data-f="all">全部 20 章</button>' +
-            '<button class="chip" data-f="mech">力学主线</button>' +
-            '<button class="chip" data-f="wave">声与光</button>' +
-            '<button class="chip" data-f="heat">热学主线</button>' +
-            '<button class="chip" data-f="elec">电与磁主线</button>' +
-            '<button class="chip" data-f="has-exp">含必做实验</button>' +
-            '<button class="chip" data-f="ready">⚡ 已上线 3D</button>' +
-          '</div>' +
-          '<div style="margin-left:auto;display:flex;gap:8px;align-items:center;">' +
-            '<button class="btn small" id="btn-chain">🔗 整链溯源：开</button>' +
-            '<button class="btn small" id="btn-reset-master">↺ 重置掌握</button>' +
-          '</div>' +
+    '<section class="card">' +
+      '<div class="map-toolbar">' +
+        '<span class="label">主干滤镜：</span>' +
+        '<div class="pill-row" id="map-filters">' +
+          '<button class="chip active" data-f="all">🌐 全部 20 模块</button>' +
+          '<button class="chip" data-f="mech">⚖️ 测量与力学主线</button>' +
+          '<button class="chip" data-f="waveheat">🔆 声·光·热主线</button>' +
+          '<button class="chip" data-f="elec">⚡ 电与磁主线</button>' +
+          '<button class="chip" data-f="capstone">🔥 上海中考压轴溯源</button>' +
+          '<button class="chip" data-f="ready">🧪 已上线 3D 实验 (' + readyCount + ')</button>' +
         '</div>' +
-
-        '<div class="map-svg-wrap">' +
-          '<svg class="map-svg" id="map-svg" viewBox="0 0 1380 670" aria-label="沪科版初中物理知识依赖全景图"></svg>' +
+        '<div style="margin-left:auto;display:flex;gap:8px;align-items:center;">' +
+          '<button class="btn small" id="btn-chain">🔗 整链溯源：开</button>' +
+          '<button class="btn small" id="btn-reset-master">↺ 重置掌握</button>' +
         '</div>' +
+      '</div>' +
 
-        '<div class="map-legend">' +
-          '<span><i style="background:var(--blue)"></i>当前选中</span>' +
-          '<span><i style="background:var(--orange)"></i>前置基础（实线=直接 / 虚线=底层根基）</span>' +
-          '<span><i style="background:var(--teal)"></i>后续进阶（实线=直接 / 虚线=远期辐射）</span>' +
-          '<span><i style="background:#cbd5e1"></i>其他依赖</span>' +
-          '<span style="margin-left:auto;">💡 单击溯源 · 双击直达已上线实验</span>' +
-        '</div>' +
-      '</section>' +
+      '<div class="map-svg-wrap">' +
+        '<svg class="map-svg" id="map-svg" viewBox="0 0 1380 556" aria-label="2026 上海初中物理五阶知识依赖全景图"></svg>' +
+      '</div>' +
 
-      '<aside class="card card-pad detail-panel" id="chapter-detail"></aside>' +
-    '</div>' +
+      '<div class="map-legend">' +
+        '<span><i style="background:var(--blue)"></i>当前选中模块</span>' +
+        '<span><i style="background:var(--orange)"></i>前置基础（实线=直接依赖 / 虚线=底层根基）</span>' +
+        '<span><i style="background:var(--teal)"></i>后续进阶（实线=直接解锁 / 虚线=远期辐射）</span>' +
+        '<span style="margin-left:auto;">💡 单击节点溯源因果链 · 双击含实验节点直达 3D 互动实验台</span>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="card card-pad diag-card" id="chapter-detail" style="margin-top:16px;"></section>' +
 
     '<section class="card card-pad" style="margin-top:16px;">' +
-      '<div class="section-title">📋 沪科版初中物理 20 章“前置基础 ↔ 后续解锁”速查总表</div>' +
-      '<div style="overflow-x:auto;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<div class="section-title" style="margin:0;">📋 2026 上海初中物理 20 大核心模块“前置基础 ↔ 后续解锁 ↔ 关联 3D 实验”速查总表</div>' +
+        '<button class="btn small" id="btn-toggle-table">收起总表 ▴</button>' +
+      '</div>' +
+      '<div id="map-table-wrap" style="overflow-x:auto;">' +
         '<table class="summary-table">' +
-          '<thead><tr><th style="width:210px">年级与章节</th><th>直接前置基础（靠谁打底）</th><th>直接解锁进阶（通往哪里）</th><th style="width:220px">关联必做实验</th></tr></thead>' +
+          '<thead><tr><th style="width:230px">教材坐标与模块</th><th>直接前置基础（靠谁打底）</th><th>直接解锁进阶（通往哪里）</th><th style="width:240px">关联 3D 实验 / 定位</th></tr></thead>' +
           '<tbody id="map-table-body"></tbody>' +
         '</table>' +
       '</div>' +
@@ -121,142 +133,190 @@ PHYS.views.map = function (root, param) {
 
   var svg = root.querySelector('#map-svg');
   var detailEl = root.querySelector('#chapter-detail');
-  var tbody = root.querySelector('#map-table-body');
+  var tableBody = root.querySelector('#map-table-body');
+  var diffDrawer = root.querySelector('#diff-drawer');
+  var diffBtn = root.querySelector('#btn-toggle-diff');
 
-  function buildSvg() {
-    var ns = 'http://www.w3.org/2000/svg';
-    var parts = [];
-    parts.push(
+  // 渲染新旧教材对比抽屉
+  diffDrawer.innerHTML =
+    '<div class="diff-grid">' +
+      (PHYS.curriculumDiff || []).map(function (item) {
+        return '<div class="diff-item">' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<span class="pill blue">' + esc(item.tag) + '</span>' +
+            '<strong>' + esc(item.title) + '</strong>' +
+          '</div>' +
+          '<div class="diff-row"><span class="muted">旧版侧重：</span>' + esc(item.oldWay) + '</div>' +
+          '<div class="diff-row"><span style="color:var(--teal);font-weight:700;">新版变化：</span>' + esc(item.newWay) + '</div>' +
+          '<div class="diff-tip">💡 自学建议：' + esc(item.tip) + '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+  diffBtn.addEventListener('click', function () {
+    diffOpen = !diffOpen;
+    diffDrawer.classList.toggle('hidden', !diffOpen);
+    diffBtn.textContent = diffOpen ? '📚 2026 新旧教材对比 & 备考避坑 ▴' : '📚 2026 新旧教材对比 & 备考避坑 ▾';
+  });
+
+  root.querySelector('#btn-open-toolbox').addEventListener('click', function () {
+    PHYS.toolbox.open('formulas');
+  });
+
+  var tableBtn = root.querySelector('#btn-toggle-table');
+  var tableWrap = root.querySelector('#map-table-wrap');
+  tableBtn.addEventListener('click', function () {
+    tableOpen = !tableOpen;
+    tableWrap.classList.toggle('hidden', !tableOpen);
+    tableBtn.textContent = tableOpen ? '收起总表 ▴' : '展开总表 ▾';
+  });
+
+  function edgePath(fromId, toId) {
+    var cf = PHYS.chapterById(fromId);
+    var ct = PHYS.chapterById(toId);
+    var a = pos[fromId], b = pos[toId];
+    // 同列向下连接
+    if (cf.stage === ct.stage) {
+      if (ct.row === cf.row + 1) {
+        var sx = a.x, sy = a.y0 + NODE_H;
+        var ex = b.x, ey = b.y0 - 3;
+        return 'M ' + sx + ' ' + sy + ' L ' + ex + ' ' + ey;
+      }
+      // 跨行同列：沿列右侧边缘弧线绕过中间卡片
+      var gx = colX[cf.stage] + COL_W - 6;
+      var sy2 = a.y + 8, ey2 = b.y - 8;
+      var sx2 = a.x0 + NODE_W, ex2 = b.x0 + NODE_W + 3;
+      return 'M ' + sx2 + ' ' + sy2 + ' C ' + (gx + 16) + ' ' + sy2 + ', ' + (gx + 16) + ' ' + ey2 + ', ' + ex2 + ' ' + ey2;
+    }
+    // 跨列自左向右
+    var x1 = a.x0 + NODE_W;
+    var y1 = a.y;
+    var x2 = b.x0 - 3;
+    var y2 = b.y;
+    var span = ct.stage - cf.stage;
+    var dx = Math.max(36, (x2 - x1) * (span > 1 ? 0.36 : 0.48));
+    var lift = span > 1 ? (cf.row <= ct.row ? -16 : 16) : 0;
+    return 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + (y1 + lift) + ', ' + (x2 - dx) + ' ' + (y2 + lift) + ', ' + x2 + ' ' + y2;
+  }
+
+  function renderGraph() {
+    var directPreSet = {}, directPostSet = {};
+    directPre[selectedId].forEach(function (x) { directPreSet[x.id] = true; });
+    directPost[selectedId].forEach(function (x) { directPostSet[x.id] = true; });
+    var allPre = fullChain ? collectChain(selectedId, directPre) : directPreSet;
+    var allPost = fullChain ? collectChain(selectedId, directPost) : directPostSet;
+
+    var defs =
       '<defs>' +
-        '<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#cbd5e1"/></marker>' +
-        '<marker id="arr-pre" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ea7a12"/></marker>' +
-        '<marker id="arr-post" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488"/></marker>' +
-      '</defs>'
-    );
+        '<marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#cbd5e1"/></marker>' +
+        '<marker id="arr-pre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#ea7a12"/></marker>' +
+        '<marker id="arr-post" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#0d9488"/></marker>' +
+      '</defs>';
 
-    // 泳道背景条与标签
-    PHYS.lanes.forEach(function (l, idx) {
-      if (idx % 2 === 0) {
-        parts.push('<rect class="lane-band" x="6" y="' + (l.y - 44) + '" width="1368" height="88" rx="10"/>');
-      }
-      parts.push('<text class="lane-label" x="16" y="' + (l.y - 26) + '">' + esc(l.name) + '</text>');
-    });
+    // 5 个阶段纵列底框
+    var colsSvg = PHYS.stages.map(function (st) {
+      var x = colX[st.id];
+      return '<g>' +
+        '<rect x="' + x + '" y="10" width="' + COL_W + '" height="534" rx="14" class="stage-col-bg"></rect>' +
+        '<text x="' + (x + COL_W / 2) + '" y="34" text-anchor="middle" class="stage-col-title">' + esc(st.title) + '</text>' +
+        '<text x="' + (x + COL_W / 2) + '" y="52" text-anchor="middle" class="stage-col-sub">' + esc(st.sub) + '</text>' +
+      '</g>';
+    }).join('');
 
-    // 年级分界参考虚线（八年级 / 九年级）
-    parts.push('<line x1="560" y1="16" x2="560" y2="652" stroke="#e2e8f0" stroke-dasharray="5 5"/>');
-    parts.push('<text x="548" y="28" text-anchor="end" font-size="11" font-weight="700" fill="#94a3b8">← 八年级为主</text>');
-    parts.push('<text x="572" y="28" text-anchor="start" font-size="11" font-weight="700" fill="#94a3b8">九年级延伸 →</text>');
+    // 连线分层：先灰线，再虚线，最后实线高亮
+    var edgesDim = '', edgesFar = '', edgesDirect = '';
+    PHYS.deps.forEach(function (d) {
+      var u = d[0], v = d[1], reason = d[2];
+      var cls = 'edge', marker = 'arr-gray', bucket = 'dim';
+      var isDirectPre = (v === selectedId && directPreSet[u]);
+      var isDirectPost = (u === selectedId && directPostSet[v]);
+      var isFarPre = fullChain && !isDirectPre && (allPre[u] && (allPre[v] || v === selectedId));
+      var isFarPost = fullChain && !isDirectPost && ((allPost[u] || u === selectedId) && allPost[v]);
 
-    // 依赖连线
-    parts.push('<g id="edges-layer">');
-    PHYS.deps.forEach(function (d, idx) {
-      var a = pos[d[0]], b = pos[d[1]];
-      var x1 = a.x + NODE_W / 2, y1 = a.y;
-      var x2 = b.x - NODE_W / 2, y2 = b.y;
-      var path;
-      if (x2 >= x1 - 8) {
-        var dx = Math.max(36, (x2 - x1) * 0.45);
-        path = 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2;
+      if (isDirectPre) { cls += ' pre'; marker = 'arr-pre'; bucket = 'direct'; }
+      else if (isDirectPost) { cls += ' post'; marker = 'arr-post'; bucket = 'direct'; }
+      else if (isFarPre) { cls += ' pre far'; marker = 'arr-pre'; bucket = 'far'; }
+      else if (isFarPost) { cls += ' post far'; marker = 'arr-post'; bucket = 'far'; }
+      else if (filter !== 'all' && filterMatch(PHYS.chapterById(u)) && filterMatch(PHYS.chapterById(v))) {
+        cls += ' match'; bucket = 'dim';
       } else {
-        // 同列或略偏左时，从下/上缘平滑连接
-        var sy = b.y > a.y ? a.y + NODE_H / 2 : a.y - NODE_H / 2;
-        var ty = b.y > a.y ? b.y - NODE_H / 2 : b.y + NODE_H / 2;
-        var my = (sy + ty) / 2;
-        path = 'M' + a.x + ',' + sy + ' C' + a.x + ',' + my + ' ' + b.x + ',' + my + ' ' + b.x + ',' + ty;
+        cls += ' dim'; bucket = 'dim';
       }
-      parts.push('<path class="edge" data-idx="' + idx + '" data-from="' + d[0] + '" data-to="' + d[1] + '" d="' + path + '" marker-end="url(#arr)"/>');
-    });
-    parts.push('</g>');
 
-    // 章节节点
-    parts.push('<g id="nodes-layer">');
-    PHYS.chapters.forEach(function (c) {
+      var line = '<path class="' + cls + '" d="' + edgePath(u, v) + '" marker-end="url(#' + marker + ')"><title>' + esc(reason) + '</title></path>';
+      if (bucket === 'direct') edgesDirect += line;
+      else if (bucket === 'far') edgesFar += line;
+      else edgesDim += line;
+    });
+
+    // 20 个模块节点卡片
+    var nodesSvg = PHYS.chapters.map(function (c) {
       var p = pos[c.id];
       var dom = PHYS.domains[c.domain];
       var exps = PHYS.expsOfChapter(c.id);
-      var hasReady = exps.some(PHYS.isReady);
-      var shortTitle = c.short || (c.title.length > 7 ? c.title.slice(0, 7) + '…' : c.title);
-      var expBadge = exps.length
-        ? (hasReady ? '⚡ ' + exps.length + '实验·已上线' : '🧪 ' + exps.length + '个实验')
-        : '概念章节';
-      var expColor = hasReady ? '#0d9488' : (exps.length ? '#64748b' : '#94a3b8');
+      var readyExps = exps.filter(PHYS.isReady);
+      var mastered = PHYS.store.isMastered(c.id);
 
-      parts.push(
-        '<g class="node" data-id="' + c.id + '" transform="translate(' + (p.x - NODE_W / 2) + ',' + (p.y - NODE_H / 2) + ')">' +
-          '<rect width="' + NODE_W + '" height="' + NODE_H + '" rx="10"/>' +
-          '<rect x="0" y="0" width="4.5" height="' + NODE_H + '" rx="2" fill="' + dom.hex + '" style="stroke:none;"/>' +
-          '<text class="n-no" x="12" y="16" fill="' + dom.hex + '">第' + c.no + '章 · ' + c.grade.slice(0, 1) + '</text>' +
-          '<text class="n-check" x="' + (NODE_W - 10) + '" y="16" text-anchor="end" font-size="11" fill="#0d9488">✓</text>' +
-          '<text class="n-title" x="12" y="33">' + esc(shortTitle) + '</text>' +
-          '<text class="n-exp" x="12" y="47" fill="' + expColor + '">' + esc(expBadge) + '</text>' +
-        '</g>'
-      );
-    });
-    parts.push('</g>');
+      var cls = 'node';
+      var badgeText = '', badgeFill = '';
+      if (c.id === selectedId) {
+        cls += ' selected'; badgeText = '当前焦点'; badgeFill = '#2563eb';
+      } else if (directPreSet[c.id]) {
+        cls += ' pre'; badgeText = '直接前置'; badgeFill = '#ea7a12';
+      } else if (allPre[c.id]) {
+        cls += ' pre far-node'; badgeText = '底层根基'; badgeFill = '#f59e0b';
+      } else if (directPostSet[c.id]) {
+        cls += ' post'; badgeText = '直接解锁'; badgeFill = '#0d9488';
+      } else if (allPost[c.id]) {
+        cls += ' post far-node'; badgeText = '远期辐射'; badgeFill = '#14b8a6';
+      } else if (filter !== 'all' && filterMatch(c)) {
+        cls += ' filtered-in';
+      } else {
+        cls += ' dim';
+      }
+      if (mastered) cls += ' mastered';
+      if (c.isCapstone) cls += ' capstone';
 
-    svg.innerHTML = parts.join('');
-  }
+      var subLine, subColor;
+      if (mastered) {
+        subLine = '✅ 已标记掌握' + (readyExps.length ? ' · ' + readyExps.length + '个3D实验' : '');
+        subColor = '#0d9488';
+      } else if (readyExps.length) {
+        subLine = '⚡ ' + readyExps.length + ' 个 3D 实验已上线';
+        subColor = '#0d9488';
+      } else {
+        subLine = '📘 核心知识模块';
+        subColor = '#64748b';
+      }
 
-  function updateHighlights() {
-    var dPreSet = {}, dPostSet = {};
-    (directPre[selectedId] || []).forEach(function (x) { dPreSet[x.id] = true; });
-    (directPost[selectedId] || []).forEach(function (x) { dPostSet[x.id] = true; });
+      var roleBadge = badgeText
+        ? '<g class="role-badge">' +
+            '<rect x="' + (p.x0 + NODE_W - 64) + '" y="' + (p.y0 - 11) + '" width="60" height="20" rx="10" fill="' + badgeFill + '"></rect>' +
+            '<text x="' + (p.x0 + NODE_W - 34) + '" y="' + (p.y0 + 3) + '" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">' + badgeText + '</text>' +
+          '</g>'
+        : '';
 
-    var allPre = fullChain ? collectChain(selectedId, directPre) : dPreSet;
-    var allPost = fullChain ? collectChain(selectedId, directPost) : dPostSet;
-    var isFiltered = filter !== 'all';
+      return '<g class="' + cls + '" data-id="' + c.id + '">' +
+        '<rect x="' + p.x0 + '" y="' + p.y0 + '" width="' + NODE_W + '" height="' + NODE_H + '" rx="12" class="node-box"></rect>' +
+        '<text x="' + (p.x0 + 13) + '" y="' + (p.y0 + 23) + '" class="n-coord" fill="' + dom.hex + '">' + esc(c.bookCoord) + '</text>' +
+        '<text x="' + (p.x0 + 13) + '" y="' + (p.y0 + 50) + '" class="n-title">' + esc(c.short || c.title) + '</text>' +
+        '<text x="' + (p.x0 + 13) + '" y="' + (p.y0 + 75) + '" class="n-exp" fill="' + subColor + '">' + esc(subLine) + '</text>' +
+        roleBadge +
+      '</g>';
+    }).join('');
 
-    // 更新节点状态
+    svg.innerHTML = defs + colsSvg + edgesDim + edgesFar + edgesDirect + nodesSvg;
+
     svg.querySelectorAll('.node').forEach(function (g) {
-      var id = g.dataset.id;
-      var c = PHYS.chapterById(id);
-      var inFilter = filterMatch(c);
-      g.classList.remove('selected', 'pre', 'post', 'dim', 'mastered');
-      if (PHYS.store.isMastered(id)) g.classList.add('mastered');
-      if (id === selectedId) {
-        g.classList.add('selected');
-      } else if (allPre[id]) {
-        g.classList.add('pre');
-      } else if (allPost[id]) {
-        g.classList.add('post');
-      } else if (!isFiltered) {
-        g.classList.add('dim');
-      }
-      // 主线筛选模式下：主线内所有章节保持高亮，主线外全部变暗
-      if (isFiltered) {
-        if (!inFilter) g.classList.add('dim');
-        else g.classList.remove('dim');
-      }
-    });
-
-    // 更新边状态
-    svg.querySelectorAll('.edge').forEach(function (el) {
-      var u = el.dataset.from, v = el.dataset.to;
-      var cu = PHYS.chapterById(u), cv = PHYS.chapterById(v);
-      var edgeInFilter = filterMatch(cu) && filterMatch(cv);
-      el.classList.remove('pre', 'post', 'far', 'dim');
-      el.setAttribute('marker-end', 'url(#arr)');
-
-      if (isFiltered && !edgeInFilter) {
-        el.classList.add('dim');
-        return;
-      }
-
-      if (v === selectedId) {
-        el.classList.add('pre');
-        el.setAttribute('marker-end', 'url(#arr-pre)');
-      } else if (u === selectedId) {
-        el.classList.add('post');
-        el.setAttribute('marker-end', 'url(#arr-post)');
-      } else if (fullChain && allPre[u] && allPre[v]) {
-        el.classList.add('pre', 'far');
-        el.setAttribute('marker-end', 'url(#arr-pre)');
-      } else if (fullChain && allPost[u] && allPost[v]) {
-        el.classList.add('post', 'far');
-        el.setAttribute('marker-end', 'url(#arr-post)');
-      } else if (!isFiltered) {
-        el.classList.add('dim');
-      }
+      g.addEventListener('click', function () {
+        selectedId = g.dataset.id;
+        renderAll();
+      });
+      g.addEventListener('dblclick', function () {
+        var ready = PHYS.expsOfChapter(g.dataset.id).filter(PHYS.isReady);
+        if (ready.length) location.hash = '#/exp/' + ready[0].id;
+        else ui.toast('本模块为概念与规律核心模块，可在下方看考点或打开速查箱');
+      });
     });
   }
 
@@ -264,182 +324,242 @@ PHYS.views.map = function (root, param) {
     var c = PHYS.chapterById(selectedId);
     var dom = PHYS.domains[c.domain];
     var mastered = PHYS.store.isMastered(c.id);
-    var pres = directPre[c.id] || [];
-    var posts = directPost[c.id] || [];
     var exps = PHYS.expsOfChapter(c.id);
+    var pres = directPre[c.id];
+    var posts = directPost[c.id];
+    var allPreCount = Object.keys(collectChain(c.id, directPre)).length;
+    var allPostCount = Object.keys(collectChain(c.id, directPost)).length;
 
-    var preHtml = pres.length
-      ? pres.map(function (p) {
-          var pc = PHYS.chapterById(p.id);
-          return '<button class="link-chip pre" data-jump="' + p.id + '" title="' + esc(p.reason) + '">第' + pc.no + '章 ' + esc(pc.title) + '</button>';
-        }).join('')
-      : '<span class="muted" style="font-size:12.5px">零前置，初中物理启蒙起点</span>';
+    // 检查未掌握的直接前置模块
+    var unmasteredPres = pres.filter(function (p) { return !PHYS.store.isMastered(p.id); });
+    var warnHtml = unmasteredPres.length
+      ? '<div class="callout" style="margin-top:12px;">' +
+          '💡 <strong>建议先巩固直接前置：</strong>' +
+          unmasteredPres.map(function (p) {
+            var pc = PHYS.chapterById(p.id);
+            return '<a href="javascript:void(0)" class="inline-jump" data-jump="' + pc.id + '" style="font-weight:700;color:#b45309;text-decoration:underline;margin-right:6px;">' + esc(pc.short || pc.title) + '</a>';
+          }).join('') +
+          '（共 ' + unmasteredPres.length + ' 项未标记掌握）' +
+        '</div>'
+      : (pres.length
+          ? '<div class="callout" style="margin-top:12px;background:var(--teal-soft);border-color:#99f6e4;color:#0f766e;">✅ 本模块的 ' + pres.length + ' 项直接前置地基已全部掌握，可以放心推进！</div>'
+          : '');
 
-    var postHtml = posts.length
-      ? posts.map(function (p) {
-          var pc = PHYS.chapterById(p.id);
-          return '<button class="link-chip post" data-jump="' + p.id + '" title="' + esc(p.reason) + '">第' + pc.no + '章 ' + esc(pc.title) + '</button>';
-        }).join('')
-      : '<span class="muted" style="font-size:12.5px">综合收官章节，直通中考综合题</span>';
+    var expCardsHtml = exps.length
+      ? '<div class="detail-block">' +
+          '<h4>⚡ 本模块关联课标必做 3D 实验（' + exps.length + ' 个）</h4>' +
+          exps.map(function (e) {
+            return '<div class="exp-link">' +
+              '<div><strong>#' + String(e.no).padStart(2, '0') + ' ' + e.icon + ' ' + esc(e.full) + '</strong>' +
+              '<div class="muted" style="font-size:12px;margin-top:2px;">' + esc(e.desc) + '</div></div>' +
+              '<a class="btn primary small" style="background:var(--teal);border-color:var(--teal);white-space:nowrap;" href="#/exp/' + e.id + '">⚡ 动手做实验 →</a>' +
+            '</div>';
+          }).join('') +
+        '</div>'
+      : '<div class="detail-block"><div class="callout blue">📘 本模块重在模型建构、规律辨析与计算应用，可点下方「公式速查箱」或「排雷翻卡」巩固。</div></div>';
 
-    var expHtml = exps.length
-      ? exps.map(function (e) {
-          var ready = PHYS.isReady(e);
-          return '<div class="exp-link">' +
-            '<div>' +
-              '<div><strong>' + e.icon + ' ' + esc(e.title) + '</strong> <span class="muted" style="font-size:11.5px">(' + e.section + ')</span></div>' +
-              '<div class="status" style="color:' + (ready ? 'var(--teal)' : 'var(--muted)') + '">' + (ready ? '⚡ 3D 互动已上线' : '🛠️ 待嵌入实验模块') + '</div>' +
-            '</div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<a class="btn small" href="#/design/' + e.id + '">教案</a>' +
-              (ready
-                ? '<a class="btn small primary" href="#/exp/' + e.id + '">演示 →</a>'
-                : '<a class="btn small" href="#/exp/' + e.id + '">预览</a>') +
-            '</div>' +
-          '</div>';
-        }).join('')
-      : '<div class="muted" style="font-size:12.5px">本章无课标必做实验，以概念理解与建模为主。</div>';
+    var formulasHtml = c.formulas && c.formulas.length
+      ? '<div class="detail-block"><h4>📐 必备公式与定量关系</h4>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;">' +
+          c.formulas.map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('') +
+        '</div></div>'
+      : '';
+
+    var pitfallsHtml = c.pitfalls && c.pitfalls.length
+      ? '<div class="detail-block"><h4>⚠️ 上海中考高频失分易错坑（点击去错题本翻卡排雷）</h4>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;">' +
+          c.pitfalls.map(function (p) {
+            var wrongText = typeof p === 'string' ? p : p.wrong;
+            var truthText = typeof p === 'string' ? '' : p.truth;
+            return '<div class="diag-pit">' +
+              '<div style="color:var(--red);font-weight:700;">✗ ' + esc(wrongText) + '</div>' +
+              (truthText ? '<div style="color:#0f766e;margin-top:3px;">✓ ' + esc(truthText) + '</div>' : '') +
+            '</div>';
+          }).join('') +
+        '</div></div>'
+      : '';
+
+    function causalCard(item, dir) {
+      var target = PHYS.chapterById(item.id);
+      var hasLab = PHYS.expsOfChapter(target.id).some(PHYS.isReady);
+      var isM = PHYS.store.isMastered(target.id);
+      return '<div class="causal-card ' + dir + '" data-jump="' + target.id + '">' +
+        '<div class="causal-head">' +
+          '<span class="causal-coord">' + (dir === 'pre' ? '🧱 ' : '🚀 ') + esc(target.bookCoord) + '</span>' +
+          '<span class="causal-go">' + (dir === 'pre' ? '溯源 →' : '进阶 →') + '</span>' +
+        '</div>' +
+        '<div class="causal-title">' + esc(target.title) +
+          (hasLab ? ' <span class="pill teal" style="padding:1px 7px;font-size:11px;">⚡ 有3D实验</span>' : '') +
+          (isM ? ' <span class="pill blue" style="padding:1px 7px;font-size:11px;">✓ 已掌握</span>' : '') +
+        '</div>' +
+        '<div class="causal-reason">' + esc(item.reason) + '</div>' +
+      '</div>';
+    }
 
     detailEl.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-        '<span class="pill" style="background:' + dom.hex + '18;color:' + dom.hex + '">' + esc(dom.name) + ' · ' + esc(c.grade) + ' 第' + c.no + '章</span>' +
-        '<button class="btn small ' + (mastered ? 'primary' : '') + '" id="btn-master">' + (mastered ? '✓ 已掌握' : '标记已掌握') + '</button>' +
-      '</div>' +
-      '<h3>' + esc(c.title) + '</h3>' +
-      '<div class="muted" style="font-size:12.5px;line-height:1.6;">' + c.sections.map(esc).join(' · ') + '</div>' +
+      '<div class="diag-grid">' +
+        /* 左栏：当前模块深度诊断 */
+        '<div class="diag-main">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<div class="pill-row">' +
+              '<span class="pill" style="background:' + dom.hex + '18;color:' + dom.hex + ';">' + esc(dom.name) + '</span>' +
+              '<span class="pill">' + esc(c.bookCoord) + '</span>' +
+            '</div>' +
+            '<button class="btn small ' + (mastered ? 'primary' : '') + '" id="btn-master">' +
+              (mastered ? '✅ 已标记掌握' : '⬜ 标记掌握') +
+            '</button>' +
+          '</div>' +
+          '<h2 style="margin:10px 0 4px;font-size:22px;">' + esc(c.title) + '</h2>' +
+          '<div class="muted" style="font-size:12.5px;">' + esc(c.sections.join(' · ')) + '</div>' +
+          (c.crossPractice ? '<div style="font-size:12.5px;color:var(--teal);font-weight:600;margin-top:4px;">🌱 ' + esc(c.crossPractice) + '</div>' : '') +
+          '<p style="margin:10px 0 12px;font-size:13.5px;line-height:1.75;color:#334155;">' + esc(c.summary || '') + '</p>' +
 
-      '<div class="detail-block">' +
-        '<h4>🧪 关联必做实验（' + exps.length + '）</h4>' +
-        expHtml +
-      '</div>' +
+          '<div class="diag-stats">' +
+            '<div class="diag-stat"><span>直接前置 / 底层根基</span><strong>' + pres.length + ' / ' + allPreCount + ' 模块</strong></div>' +
+            '<div class="diag-stat"><span>直接解锁 / 远期辐射</span><strong>' + posts.length + ' / ' + allPostCount + ' 模块</strong></div>' +
+          '</div>' +
 
-      '<div class="detail-block">' +
-        '<h4>🟠 直接前置基础（先懂这些）</h4>' +
-        '<div class="link-list">' + preHtml + '</div>' +
-      '</div>' +
+          warnHtml +
 
-      '<div class="detail-block">' +
-        '<h4>🟢 直接后续解锁（学完通往）</h4>' +
-        '<div class="link-list">' + postHtml + '</div>' +
-      '</div>' +
+          '<div class="pill-row" style="margin-top:12px;">' +
+            '<button class="btn small" id="btn-chap-toolbox">🧰 查本板块公式与模板</button>' +
+            '<a class="btn small" href="#/mistakes/' + c.domain + '">💣 刷本板块排雷翻卡 →</a>' +
+          '</div>' +
 
-      '<div class="detail-block">' +
-        '<h4>📌 核心知识点</h4>' +
-        '<ul>' + c.keyPoints.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>' +
-      '</div>' +
+          expCardsHtml +
 
-      (c.formulas.length ? (
-        '<div class="detail-block">' +
-          '<h4>📐 核心公式 / 规律</h4>' +
-          '<div class="pill-row">' + c.formulas.map(function (f) { return '<span class="formula">' + esc(f) + '</span>'; }).join('') + '</div>' +
-        '</div>'
-      ) : '') +
+          '<div class="detail-block">' +
+            '<h4>🔑 核心考点清单</h4>' +
+            '<ul>' + c.keyPoints.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>' +
+          '</div>' +
+          formulasHtml +
+          pitfallsHtml +
+        '</div>' +
 
-      (c.pitfalls.length ? (
-        '<div class="detail-block">' +
-          '<h4>⚠️ 高频易错点</h4>' +
-          '<div class="callout">' + c.pitfalls.map(function (p) { return '• ' + esc(p); }).join('<br>') + '</div>' +
-        '</div>'
-      ) : '');
+        /* 中栏：直接前置基础 */
+        '<div class="diag-col">' +
+          '<div class="diag-col-head pre"><span>🧱 直接前置基础（靠谁打底？）</span><b>' + pres.length + ' 项</b></div>' +
+          (pres.length
+            ? pres.map(function (p) { return causalCard(p, 'pre'); }).join('')
+            : '<div class="diag-empty">🌱 本模块是整个初中物理的起点地基，无需前置依赖，直接上手！</div>') +
+        '</div>' +
+
+        /* 右栏：直接解锁进阶 */
+        '<div class="diag-col">' +
+          '<div class="diag-col-head post"><span>🚀 直接解锁进阶（通往哪里？）</span><b>' + posts.length + ' 项</b></div>' +
+          (posts.length
+            ? posts.map(function (p) { return causalCard(p, 'post'); }).join('')
+            : '<div class="diag-empty">🏁 已到达上海中考终极综合压轴汇合点！点左侧前置卡片查漏补缺。</div>') +
+        '</div>' +
+      '</div>';
 
     detailEl.querySelector('#btn-master').addEventListener('click', function () {
       PHYS.store.toggleMastered(c.id);
       ui.updateProgress();
-      updateHighlights();
-      renderDetail();
+      ui.toast(PHYS.store.isMastered(c.id) ? '已标记掌握「' + c.title + '」' : '已取消掌握标记');
+      renderAll();
     });
-    detailEl.querySelectorAll('[data-jump]').forEach(function (b) {
-      b.addEventListener('click', function () { select(b.dataset.jump); });
+    detailEl.querySelector('#btn-chap-toolbox').addEventListener('click', function () {
+      PHYS.toolbox.open('formulas');
+    });
+    detailEl.querySelectorAll('[data-jump]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        selectedId = el.dataset.jump;
+        renderAll();
+        svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     });
   }
 
   function renderTable() {
-    var list = PHYS.chapters.filter(filterMatch);
-    tbody.innerHTML = list.map(function (c) {
-      var pres = directPre[c.id].map(function (p) {
-        var pc = PHYS.chapterById(p.id);
-        return '<a href="#/map/' + pc.id + '">第' + pc.no + '章 ' + esc(pc.title) + '</a>';
-      }).join('、') || '<span class="muted">— 起点</span>';
-
-      var posts = directPost[c.id].map(function (p) {
-        var pc = PHYS.chapterById(p.id);
-        return '<a href="#/map/' + pc.id + '">第' + pc.no + '章 ' + esc(pc.title) + '</a>';
-      }).join('、') || '<span class="muted">— 综合收官</span>';
-
-      var exps = PHYS.expsOfChapter(c.id).map(function (e) {
-        var ready = PHYS.isReady(e);
-        return '<a href="#/exp/' + e.id + '" class="pill ' + (ready ? 'teal' : '') + '" style="margin:2px 4px 2px 0;">' +
-          (ready ? '⚡ ' : '') + esc(e.title) + '</a>';
-      }).join('') || '<span class="muted">无必做实验</span>';
-
-      return '<tr>' +
-        '<td><a href="#/map/' + c.id + '"><strong>' + c.grade + ' 第' + c.no + '章 ' + esc(c.title) + '</strong></a></td>' +
-        '<td>' + pres + '</td>' +
-        '<td>' + posts + '</td>' +
-        '<td>' + exps + '</td>' +
+    var visible = PHYS.chapters.filter(filterMatch);
+    tableBody.innerHTML = visible.map(function (c) {
+      var pres = directPre[c.id];
+      var posts = directPost[c.id];
+      var exps = PHYS.expsOfChapter(c.id);
+      var mastered = PHYS.store.isMastered(c.id);
+      return '<tr class="' + (c.id === selectedId ? 'row-selected' : '') + '">' +
+        '<td>' +
+          '<div style="font-size:11.5px;color:var(--muted);">' + esc(c.bookCoord) + '</div>' +
+          '<a href="javascript:void(0)" data-jump="' + c.id + '" style="font-weight:700;">' +
+            (mastered ? '✅ ' : '') + esc(c.title) +
+          '</a>' +
+        '</td>' +
+        '<td>' + (pres.length ? pres.map(function (p) {
+          var pc = PHYS.chapterById(p.id);
+          return '<a href="javascript:void(0)" class="link-chip pre" style="margin:2px 4px 2px 0;display:inline-block;" data-jump="' + pc.id + '">' + esc(pc.short || pc.title) + '</a>';
+        }).join('') : '<span class="muted">起点地基</span>') + '</td>' +
+        '<td>' + (posts.length ? posts.map(function (p) {
+          var pc = PHYS.chapterById(p.id);
+          return '<a href="javascript:void(0)" class="link-chip post" style="margin:2px 4px 2px 0;display:inline-block;" data-jump="' + pc.id + '">' + esc(pc.short || pc.title) + '</a>';
+        }).join('') : '<span class="muted">中考压轴终站</span>') + '</td>' +
+        '<td>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">' +
+            '<button class="btn small" data-jump="' + c.id + '">🔍 定位</button>' +
+            exps.map(function (e) {
+              return '<a class="btn small primary" style="background:var(--teal);border-color:var(--teal);" href="#/exp/' + e.id + '">⚡ #' + String(e.no).padStart(2, '0') + ' ' + esc(e.title) + '</a>';
+            }).join('') +
+          '</div>' +
+        '</td>' +
       '</tr>';
     }).join('');
+
+    tableBody.querySelectorAll('[data-jump]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        selectedId = el.dataset.jump;
+        renderAll();
+        svg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   }
 
-  function select(id) {
-    if (!PHYS.chapterById(id)) return;
-    selectedId = id;
-    updateHighlights();
+  function renderAll() {
+    renderGraph();
     renderDetail();
+    renderTable();
   }
 
-  buildSvg();
-  renderTable();
-  select(selectedId);
-
-  // 事件绑定
-  svg.addEventListener('click', function (e) {
-    var n = e.target.closest('.node');
-    if (n) select(n.dataset.id);
-  });
-  svg.addEventListener('dblclick', function (e) {
-    var n = e.target.closest('.node');
-    if (!n) return;
-    var exps = PHYS.expsOfChapter(n.dataset.id);
-    var target = exps.find(PHYS.isReady) || exps[0];
-    if (target) location.hash = '#/exp/' + target.id;
-    else ui.toast('本章没有课标必做实验，已在右侧展示知识点');
-  });
-
-  var defaultForFilter = { mech: 'c7', wave: 'c4', heat: 'c12', elec: 'c15' };
+  // 主干滤镜交互（切换滤镜自动跳到该主干的核心代表模块）
+  var filterDefaultNode = {
+    all: 'c4',
+    mech: 'c8',
+    waveheat: 'c4',
+    elec: 'c15',
+    capstone: 'c20',
+    ready: 'c15'
+  };
   root.querySelectorAll('#map-filters .chip').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      root.querySelectorAll('#map-filters .chip').forEach(function (x) { x.classList.remove('active'); });
+      root.querySelectorAll('#map-filters .chip').forEach(function (b) { b.classList.remove('active'); });
       btn.classList.add('active');
       filter = btn.dataset.f;
-      // 如果当前选中章节不在所选主线内，自动切换到该主线的核心章节
-      var curChap = PHYS.chapterById(selectedId);
-      if (!curChap || !filterMatch(curChap)) {
-        var pref = defaultForFilter[filter];
-        var first = (pref && filterMatch(PHYS.chapterById(pref)))
-          ? pref
-          : (PHYS.chapters.find(filterMatch) || PHYS.chapters[0]).id;
-        selectedId = first;
+      if (filter === 'capstone') {
+        selectedId = 'c20';
+        fullChain = true;
+        chainBtn.textContent = '🔗 整链溯源：开';
+      } else {
+        var cur = PHYS.chapterById(selectedId);
+        if (!cur || !filterMatch(cur)) {
+          selectedId = filterDefaultNode[filter] || PHYS.chapters.find(filterMatch).id;
+        }
       }
-      renderTable();
-      updateHighlights();
-      renderDetail();
+      renderAll();
     });
   });
 
-  var btnChain = root.querySelector('#btn-chain');
-  btnChain.addEventListener('click', function () {
+  var chainBtn = root.querySelector('#btn-chain');
+  chainBtn.addEventListener('click', function () {
     fullChain = !fullChain;
-    btnChain.textContent = '🔗 整链溯源：' + (fullChain ? '开' : '关');
-    updateHighlights();
+    chainBtn.textContent = '🔗 整链溯源：' + (fullChain ? '开' : '关');
+    renderGraph();
   });
 
   root.querySelector('#btn-reset-master').addEventListener('click', function () {
-    if (!PHYS.store.masteredCount()) { ui.toast('还没有标记已掌握的章节'); return; }
     PHYS.store.resetMastered();
     ui.updateProgress();
-    updateHighlights();
-    renderDetail();
-    ui.toast('已清空掌握进度');
+    ui.toast('已重置全部 20 个模块掌握进度');
+    renderAll();
   });
+
+  renderAll();
 };

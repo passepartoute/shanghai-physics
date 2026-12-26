@@ -77,15 +77,17 @@ PHYS.views.exp = function (root, id) {
           '<div class="src">' + esc(ui.chapterTag(exp)) + '</div>' +
         '</div>' +
         '<div class="readouts" id="exp-readouts"></div>' +
-        '<button class="btn small" id="btn-fullscreen">⛶ 全屏演示</button>' +
+        '<button class="btn small" id="btn-exp-toolbox" style="border-color:#fca5a5;background:#fff5f5;color:#b91c1c;">🧰 速查箱</button>' +
+        '<button class="btn small" id="btn-fullscreen">⛶ 全屏沉浸</button>' +
         '<div class="dropdown">' +
-          '<button class="btn small" id="btn-tools">老师工具 ▾</button>' +
+          '<button class="btn small" id="btn-tools">学习工具 ▾</button>' +
           '<div class="dropdown-menu hidden" id="tools-menu">' +
             '<button data-act="note">📝 记一道错题</button>' +
             '<button data-act="side">◧ 隐藏 / 显示右侧栏</button>' +
             '<button data-act="reset-cam">🎥 恢复默认视角</button>' +
-            '<button data-act="design">📖 查看本课教学设计</button>' +
             '<button data-act="map">🗺️ 在知识全景图中定位</button>' +
+            '<button data-act="mistakes">💣 刷本板块排雷翻卡</button>' +
+            '<button data-act="design">📖 查看本课导学设计</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -113,7 +115,7 @@ PHYS.views.exp = function (root, id) {
       '</div>' +
 
       '<div class="card ask-bar" id="ask-bar">' +
-        '<span class="ask-tag">边做边问</span>' +
+        '<span class="ask-tag">边做边想</span>' +
         '<span class="ask-no" id="ask-no">01 / 01</span>' +
         '<div class="ask-q">' +
           '<div id="ask-q-text"></div>' +
@@ -187,11 +189,14 @@ PHYS.views.exp = function (root, id) {
     btnBigQ.textContent = on ? '恢复题目' : '放大题目';
   });
 
-  // 全屏投屏
+  // 全屏沉浸与速查箱
+  root.querySelector('#btn-exp-toolbox').addEventListener('click', function () {
+    PHYS.toolbox.open('formulas');
+  });
   var btnFs = root.querySelector('#btn-fullscreen');
   function syncFsLabel() {
     var fs = document.fullscreenElement === pageEl || pageEl.classList.contains('presenting');
-    btnFs.textContent = fs ? '✕ 退出全屏' : '⛶ 全屏演示';
+    btnFs.textContent = fs ? '✕ 退出全屏' : '⛶ 全屏沉浸';
   }
   btnFs.addEventListener('click', function () {
     if (document.fullscreenElement === pageEl) {
@@ -259,17 +264,18 @@ PHYS.views.exp = function (root, id) {
     if (act === 'reset-cam') instance.resetCamera && instance.resetCamera();
     if (act === 'design') location.hash = '#/design/' + exp.id;
     if (act === 'map') location.hash = '#/map/' + chap.id;
+    if (act === 'mistakes') location.hash = '#/mistakes/' + exp.domain;
     if (act === 'note') {
       ui.modal({
-        title: '📝 随堂记错题 · ' + exp.title,
-        body: '<p class="muted" style="font-size:13px;margin:0 0 8px;">写下学生刚才答错的说法或卡点，将自动归档到「错题集 → 我记的」。</p>' +
-              '<textarea id="note-text" placeholder="例如：学生认为遮住凸透镜上半部分后，光屏上只剩下一半烛焰。"></textarea>',
-        okText: '记入错题集',
+        title: '📝 记一道我的错题 · ' + exp.title,
+        body: '<p class="muted" style="font-size:13px;margin:0 0 8px;">写下刚才做实验发现的易错点或卡壳处，将自动保存到「我的错题本 → 我记的错题」。</p>' +
+              '<textarea id="note-text" placeholder="例如：遮住凸透镜上半部分后，像依然完整，只是变暗了。"></textarea>',
+        okText: '保存到错题本',
         onOk: function (mask) {
           var val = mask.querySelector('#note-text').value.trim();
           if (!val) { ui.toast('请先输入错题内容'); return false; }
           PHYS.store.addNote(exp.id, val);
-          ui.toast('已记入错题集');
+          ui.toast('已保存到我的错题本');
         }
       });
     }

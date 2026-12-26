@@ -28,13 +28,13 @@ PHYS.views.lab = function (root, param) {
 
   root.innerHTML =
     '<div class="page-head">' +
-      '<div class="eyebrow">对标 2022 义务教育物理课标 · 沪科版初中物理</div>' +
-      '<h1 class="page-title">初中物理 ' + PHYS.experiments.length + ' 个互动实验库</h1>' +
-      '<p class="page-sub">覆盖全部 22 个课标必做实验 + 3D 实物自由连线测电功率（共 ' + PHYS.experiments.length + ' 页）。备课看教学设计，上课直接投屏演示。</p>' +
+      '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制 · 沪科版） · 3D 虚拟实验台</div>' +
+      '<h1 class="page-title">上海初中物理 ' + PHYS.experiments.length + ' 个 3D 互动实验台</h1>' +
+      '<p class="page-sub">覆盖全部 22 个课标必做实验 + 3D 实物自由连线测电功率（共 ' + PHYS.experiments.length + ' 个实验台）。亲手调器材、读真实量程分度值、试错看反常现象。</p>' +
       '<div class="pill-row" style="margin-top:10px;">' +
-        '<span class="pill teal">⚡ 已上线 3D 互动 ' + readyCount + ' / ' + PHYS.experiments.length + '</span>' +
-        '<span class="pill blue">📖 每页配教学设计（钩子/梯子/坑）</span>' +
-        '<span class="pill orange">💬 边做边问 + 随堂记错题</span>' +
+        '<span class="pill teal">⚡ 已上线 3D 实验 ' + readyCount + ' / ' + PHYS.experiments.length + '</span>' +
+        '<span class="pill blue">🧰 实验内嵌公式速查箱</span>' +
+        '<span class="pill orange">💬 边做边想 + 我的错题记录</span>' +
         '<span class="pill">🔌 纯本地 Three.js · 离线可用</span>' +
       '</div>' +
     '</div>' +
@@ -91,16 +91,16 @@ PHYS.views.lab = function (root, param) {
       '<div class="exp-body">' +
         '<div class="exp-meta">' +
           '<span class="dot" style="background:' + dom.hex + '"></span>' +
-          '<span>' + esc(dom.name) + ' · ' + esc(c.grade) + ' 第' + c.no + '章 ' + esc(e.section) + '</span>' +
+          '<span>' + esc(dom.name) + ' · ' + esc(c.bookCoord || (c.grade + ' 第' + c.no + '章')) + '</span>' +
         '</div>' +
         '<h3 class="exp-title">' + esc(e.full) + '</h3>' +
         '<p class="exp-desc">' + esc(e.desc) + '</p>' +
       '</div>' +
       '<div class="exp-foot">' +
-        '<span class="muted" style="font-size:12px;">' + (ready ? '● 3D 互动 + 边做边问' : '○ 框架已就绪') + '</span>' +
+        '<span class="muted" style="font-size:12px;">' + (ready ? '● 3D 互动 + 边做边想' : '○ 框架已就绪') + '</span>' +
         '<div class="links">' +
-          '<a href="#/design/' + e.id + '">教学设计</a>' +
-          '<a href="#/exp/' + e.id + '" style="font-weight:700;">' + (ready ? '上课演示 →' : '查看占位 →') + '</a>' +
+          '<a href="#/map/' + c.id + '">对应考点</a>' +
+          '<a href="#/exp/' + e.id + '" style="font-weight:700;color:var(--teal);">' + (ready ? '⚡ 动手做实验 →' : '查看占位 →') + '</a>' +
         '</div>' +
       '</div>' +
     '</article>';
@@ -132,7 +132,10 @@ PHYS.views.lab = function (root, param) {
         return ca !== cb ? ca - cb : a.no - b.no;
       });
       var byGrade = { '八年级': [], '九年级': [] };
-      sorted.forEach(function (e) { byGrade[PHYS.chapterById(e.chapter).grade].push(e); });
+      sorted.forEach(function (e) {
+        var g = PHYS.chapterById(e.chapter).grade.indexOf('八') >= 0 ? '八年级' : '九年级';
+        byGrade[g].push(e);
+      });
       var html = '';
       ['八年级', '九年级'].forEach(function (g) {
         if (!byGrade[g].length) return;

@@ -10,6 +10,7 @@ PHYS.store = (function () {
     state.designEdits = state.designEdits || {};
     state.starredPitfalls = state.starredPitfalls || {};
     state.clearedPitfalls = state.clearedPitfalls || {};
+    state.learnedLessons = state.learnedLessons || {};
   }
   normalize();
 
@@ -59,6 +60,15 @@ PHYS.store = (function () {
     },
     clearedPitfallCount: function () { return Object.keys(state.clearedPitfalls).length; },
 
+    isLearned: function (slug) { return !!state.learnedLessons[slug]; },
+    toggleLearned: function (slug) {
+      if (state.learnedLessons[slug]) delete state.learnedLessons[slug];
+      else state.learnedLessons[slug] = true;
+      save();
+      return !!state.learnedLessons[slug];
+    },
+    learnedCount: function () { return Object.keys(state.learnedLessons).length; },
+
     getDesignEdit: function (exp, key) { return (state.designEdits[exp] || {})[key]; },
     setDesignEdit: function (exp, key, html) {
       (state.designEdits[exp] = state.designEdits[exp] || {})[key] = html;
@@ -82,7 +92,8 @@ PHYS.store = (function () {
         notes: Array.isArray(incoming.notes) ? incoming.notes : [],
         designEdits: incoming.designEdits || {},
         starredPitfalls: incoming.starredPitfalls || {},
-        clearedPitfalls: incoming.clearedPitfalls || {}
+        clearedPitfalls: incoming.clearedPitfalls || {},
+        learnedLessons: incoming.learnedLessons || {}
       };
       normalize();
       save();

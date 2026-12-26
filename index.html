@@ -6,7 +6,7 @@
   <title>上海初中物理自学建构台 · 2024–2026 沪科版五四制知识全景图 & 23 个 3D 互动实验</title>
   <meta name="description" content="对标 2024–2026 上海初中物理（五四学制 · 沪科版新教材），五阶知识依赖全景图 + 物理公式与规律速查箱 + 23 个 3D 互动实验台 + 中考排雷错题本。" />
   <link rel="canonical" href="https://physics.myasibo.cc/" />
-  <link rel="stylesheet" href="./css/style.css?v=20261226-01" />
+  <link rel="stylesheet" href="./css/style.css?v=20261226-02" />
 </head>
 <body>
   <header class="topnav">
@@ -16,6 +16,7 @@
     </a>
     <nav class="nav-tabs" id="nav-tabs">
       <a href="#/map" data-nav="map">知识全景图</a>
+      <a href="#/learn" data-nav="learn">概念建构课</a>
       <a href="#/lab" data-nav="lab">互动实验台</a>
       <a href="#/mistakes" data-nav="mistakes">我的错题本</a>
       <a href="#/help" data-nav="help">自学指南</a>
@@ -42,16 +43,20 @@
   <script src="./vendor/three.min.js"></script>
 
   <!-- 数据 -->
-  <script src="./js/data/curriculum.js?v=20261226-01"></script>
-  <script src="./js/data/experiments.js?v=20261226-01"></script>
+  <script src="./js/data/curriculum.js?v=20261226-02"></script>
+  <script src="./js/data/experiments.js?v=20261226-02"></script>
 
   <!-- 核心 -->
-  <script src="./js/core/store.js?v=20261226-01"></script>
-  <script src="./js/core/ui.js?v=20261226-01"></script>
-  <script src="./js/core/toolbox.js?v=20261226-01"></script>
-  <script src="./js/core/three-kit.js?v=20261226-01"></script>
-  <script src="./js/core/circuit-kit.js?v=20261226-01"></script>
-  <script src="./js/core/mech-kit.js?v=20261226-01"></script>
+  <script src="./js/core/store.js?v=20261226-02"></script>
+  <script src="./js/core/ui.js?v=20261226-02"></script>
+  <script src="./js/core/toolbox.js?v=20261226-02"></script>
+  <script src="./js/core/three-kit.js?v=20261226-02"></script>
+  <script src="./js/core/circuit-kit.js?v=20261226-02"></script>
+  <script src="./js/core/mech-kit.js?v=20261226-02"></script>
+
+  <!-- 概念建构微课（10 节 2D 模型互动沙盒） -->
+  <script src="./js/learn/lessons-part1.js?v=20261226-02"></script>
+  <script src="./js/learn/lessons-part2.js?v=20261226-02"></script>
 
   <!-- 实验模块（全部 23 个 3D 互动实验 100% 满贯） -->
   <script src="./js/experiments/length-time.js?v=20261226-01"></script>
@@ -79,12 +84,13 @@
   <script src="./js/experiments/induction.js?v=20261226-01"></script>
 
   <!-- 页面 -->
-  <script src="./js/views/map.js?v=20261226-01"></script>
-  <script src="./js/views/library.js?v=20261226-01"></script>
-  <script src="./js/views/experiment-shell.js?v=20261226-01"></script>
-  <script src="./js/views/design.js?v=20261226-01"></script>
-  <script src="./js/views/mistakes.js?v=20261226-01"></script>
-  <script src="./js/views/help.js?v=20261226-01"></script>
-  <script src="./js/core/app.js?v=20261226-01"></script>
+  <script src="./js/views/map.js?v=20261226-02"></script>
+  <script src="./js/views/learn.js?v=20261226-02"></script>
+  <script src="./js/views/library.js?v=20261226-02"></script>
+  <script src="./js/views/experiment-shell.js?v=20261226-02"></script>
+  <script src="./js/views/design.js?v=20261226-02"></script>
+  <script src="./js/views/mistakes.js?v=20261226-02"></script>
+  <script src="./js/views/help.js?v=20261226-02"></script>
+  <script src="./js/core/app.js?v=20261226-02"></script>
 </body>
 </html>

@@ -54,7 +54,20 @@
     var esc = PHYS.ui.esc;
     var hits = [];
 
-    // 1) 匹配 3D 实验
+    // 1) 匹配概念建构微课
+    (PHYS.lessons || []).forEach(function (l) {
+      var text = (l.short + ' ' + l.sub + ' ' + l.title + ' ' + l.intro).toLowerCase();
+      if (text.indexOf(key) >= 0) {
+        hits.push({
+          type: '概念建构课', badge: 'purple',
+          title: l.no + ' · ' + l.short + '（' + l.sub + '）',
+          sub: l.title,
+          href: '#/learn/' + l.slug
+        });
+      }
+    });
+
+    // 2) 匹配 3D 实验
     PHYS.experiments.forEach(function (e) {
       var text = (e.title + ' ' + e.full + ' ' + e.desc + ' ' + e.section).toLowerCase();
       if (text.indexOf(key) >= 0) {

@@ -78,10 +78,10 @@ PHYS.views.map = function (root, param) {
     '<div class="page-head">' +
       '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制 · 沪科版新教材） · 学生自学导航图</div>' +
       '<h1 class="page-title">2026 上海初中物理知识依赖全景图：先学谁、靠什么、通往哪，一图看穿</h1>' +
-      '<p class="page-sub">覆盖八年级上下册 + 九年级上下册 + 上海中考综合压轴（共 <strong>' + PHYS.chapters.length + ' 大核心模块 × ' + edgeCount + ' 条因果逻辑链</strong>）。卡壳时单击节点看 <strong style="color:var(--orange)">🟠 需先补哪块地基</strong> 与 <strong style="color:var(--teal)">🟢 学完能解锁什么</strong>，联动 <strong>' + readyCount + ' 个 3D 互动实验台</strong>与公式速查箱。</p>' +
+      '<p class="page-sub">覆盖八年级上下册 + 九年级上下册 + 上海中考综合压轴（共 <strong>' + PHYS.chapters.length + ' 大核心模块 × ' + edgeCount + ' 条因果逻辑链</strong>）。卡壳时单击节点看 <strong style="color:var(--orange)">🟠 需先补哪块地基</strong> 与 <strong style="color:var(--teal)">🟢 学完能解锁什么</strong>，联动 <strong>' + (PHYS.lessons ? PHYS.lessons.length : 10) + ' 节 2D 概念建构课</strong>、<strong>' + readyCount + ' 个 3D 实验台</strong>与公式速查箱。</p>' +
       '<div class="pill-row" style="margin-top:12px;">' +
         '<button class="btn" id="btn-open-toolbox" style="border-color:#fca5a5;background:#fff5f5;color:#b91c1c;">🧰 物理公式 & 规律速查箱</button>' +
-        '<a class="btn primary" href="#/lab" style="background:var(--teal);border-color:var(--teal);">⚡ 进 3D 互动实验台做实验 →</a>' +
+        '<a class="btn primary" href="#/learn" style="background:var(--teal);border-color:var(--teal);">📘 先去概念建构课手推导 →</a>' +
         '<button class="btn" id="btn-toggle-diff">📚 2026 新旧教材对比 & 备考避坑 ▾</button>' +
       '</div>' +
       '<div id="diff-drawer" class="diff-drawer hidden"></div>' +
@@ -422,6 +422,7 @@ PHYS.views.map = function (root, param) {
           warnHtml +
 
           '<div class="pill-row" style="margin-top:12px;">' +
+            (c.learnSlug ? '<a class="btn small primary" style="background:var(--teal);border-color:var(--teal);" href="#/learn/' + c.learnSlug + '">📘 进互动概念课手推导 →</a>' : '') +
             '<button class="btn small" id="btn-chap-toolbox">🧰 查本板块公式与模板</button>' +
             '<a class="btn small" href="#/mistakes/' + c.domain + '">💣 刷本板块排雷翻卡 →</a>' +
           '</div>' +

@@ -47,7 +47,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c2', no: 2, stage: 1, row: 1,
+    id: 'c2', no: 2, stage: 1, row: 1, learnSlug: 'st-vt',
     grade: '八年级上', bookCoord: '八上 第1–2章 测量与运动',
     crossPractice: '跨学科实践：体质的测量与评价 / 配速规划',
     title: '测量与机械运动', short: '测量与机械运动', domain: 'motion',
@@ -71,7 +71,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c3', no: 3, stage: 1, row: 2,
+    id: 'c3', no: 3, stage: 1, row: 2, learnSlug: 'sound-wave',
     grade: '八年级上', bookCoord: '八上 第3章 声现象',
     crossPractice: '跨学科实践：制作隔音房间模型与噪声监测',
     title: '声现象', short: '声现象与三特性', domain: 'sound',
@@ -169,7 +169,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c7', no: 7, stage: 2, row: 2,
+    id: 'c7', no: 7, stage: 2, row: 2, learnSlug: 'force-balance',
     grade: '八年级下', bookCoord: '八下 第7章 力与运动',
     crossPractice: '跨学科实践：汽车安全带与刹车防抱死物理原理',
     title: '牛顿第一定律与二力平衡', short: '力与运动·平衡', domain: 'mech',
@@ -213,7 +213,7 @@ PHYS.chapters = [
 
   /* ---------- 第三阶：压强浮力与物态 ---------- */
   {
-    id: 'c8', no: 8, stage: 3, row: 0,
+    id: 'c8', no: 8, stage: 3, row: 0, learnSlug: 'pressure-delta',
     grade: '八年级下', bookCoord: '八下 第8章 压强',
     crossPractice: '跨学科实践：自制简易气压计与吸盘承重估算',
     title: '固体、液体与大气压强', short: '压强（固·液·气）', domain: 'mech',
@@ -238,7 +238,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c9', no: 9, stage: 3, row: 1,
+    id: 'c9', no: 9, stage: 3, row: 1, learnSlug: 'buoyancy-choice',
     grade: '八年级下', bookCoord: '八下 第9章 浮力',
     crossPractice: '跨学科实践：制作简易密度计与潜水艇浮沉模型',
     title: '浮力与物体浮沉条件', short: '浮力与浮沉', domain: 'mech',
@@ -263,7 +263,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c10', no: 10, stage: 3, row: 2,
+    id: 'c10', no: 10, stage: 3, row: 2, learnSlug: 'lever-pulley',
     grade: '八年级下', bookCoord: '八下 第10–11章 机械与功',
     crossPractice: '跨学科实践：设计省力起吊装置与机械效率测算',
     title: '简单机械、功与机械能', short: '杠杆·滑轮·功与能', domain: 'mech',
@@ -289,7 +289,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c12', no: 12, stage: 3, row: 3,
+    id: 'c12', no: 12, stage: 3, row: 3, learnSlug: 'phase-change',
     grade: '九年级上', bookCoord: '九上 第13章 温度与物态变化',
     crossPractice: '跨学科实践：厨房物态变化调查与节水装置设计',
     title: '温度与六种物态变化', short: '温度与物态变化', domain: 'heat',
@@ -340,7 +340,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c14', no: 14, stage: 4, row: 1,
+    id: 'c14', no: 14, stage: 4, row: 1, learnSlug: 'circuit-fault',
     grade: '九年级上', bookCoord: '九上 第15章 了解电路',
     crossPractice: '跨学科实践：设计病房呼叫器或楼道双控电路',
     title: '串并联电路、电流与电压', short: '电路·电流·电压', domain: 'elec',
@@ -364,7 +364,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c15', no: 15, stage: 4, row: 2,
+    id: 'c15', no: 15, stage: 4, row: 2, learnSlug: 'dynamic-circuit',
     grade: '九年级上', bookCoord: '九上 第16章 探究电路',
     crossPractice: '跨学科实践：自制调光台灯与电子体重秤原理探究',
     title: '电阻、欧姆定律与伏安法', short: '电阻与欧姆定律', domain: 'elec',
@@ -389,7 +389,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c16', no: 16, stage: 4, row: 3,
+    id: 'c16', no: 16, stage: 4, row: 3, learnSlug: 'power-home',
     grade: '九年级下', bookCoord: '九下 第17章 电功与电功率',
     crossPractice: '跨学科实践：家庭月度用电审计与多档位电热器设计',
     title: '电功、电功率与家庭用电', short: '电功·电功率·用电', domain: 'elec',
@@ -479,7 +479,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c20', no: 20, stage: 5, row: 3,
+    id: 'c20', no: 20, stage: 5, row: 3, learnSlug: 'dynamic-circuit',
     grade: '九年级下 · 压轴', bookCoord: '九下 第20章 · 上海中考综合压轴',
     crossPractice: '上海中考核心压轴：柱体切割压强 + 动态电路变化量 + 能量综合',
     title: '能源守恒与上海中考压轴', short: '能源与中考压轴', domain: 'energy',

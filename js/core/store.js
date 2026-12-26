@@ -1,4 +1,4 @@
-/* 本地存储：掌握进度、我的错题笔记、排雷卡状态与收藏、备份导入导出（localStorage 离线可用） */
+/* 本地存储：掌握进度、微课完成、闯关答题/错题回收、3D实验打卡、排雷卡、自记错题与 JSON 备份 */
 PHYS.store = (function () {
   var KEY = 'phys-platform-v1';
   var state;
@@ -11,6 +11,9 @@ PHYS.store = (function () {
     state.starredPitfalls = state.starredPitfalls || {};
     state.clearedPitfalls = state.clearedPitfalls || {};
     state.learnedLessons = state.learnedLessons || {};
+    state.quizDone = state.quizDone || {};         // { qid: true } 已答对过
+    state.quizWrong = state.quizWrong || {};       // { qid: { chosen, time } } 待消错题
+    state.expChecks = state.expChecks || {};       // { expId: { c1:bool, c2:bool, c3:bool } }
   }
   normalize();
 
@@ -69,6 +72,46 @@ PHYS.store = (function () {
     },
     learnedCount: function () { return Object.keys(state.learnedLessons).length; },
 
+    /* ---- 闯关练习与自动错题回收 ---- */
+    recordQuizResult: function (qid, isCorrect, chosenIdx) {
+      if (isCorrect) {
+        state.quizDone[qid] = true;
+        if (state.quizWrong[qid]) delete state.quizWrong[qid];
+      } else {
+        state.quizWrong[qid] = { chosen: chosenIdx, time: new Date().toLocaleString('zh-CN') };
+      }
+      save();
+    },
+    isQuizDone: function (qid) { return !!state.quizDone[qid]; },
+    quizDoneCount: function () { return Object.keys(state.quizDone).length; },
+    wrongQuizIds: function () { return Object.keys(state.quizWrong); },
+    wrongQuizMap: function () { return Object.assign({}, state.quizWrong); },
+    removeWrongQuiz: function (qid) { delete state.quizWrong[qid]; save(); },
+
+    /* ---- 3D 实验探索打卡（0/3） ---- */
+    getExpChecks: function (expId) {
+      var cur = state.expChecks[expId] || {};
+      return { c1: !!cur.c1, c2: !!cur.c2, c3: !!cur.c3 };
+    },
+    setExpCheck: function (expId, key, val) {
+      var cur = state.expChecks[expId] = state.expChecks[expId] || {};
+      var prevDone = !!(cur.c1 && cur.c2 && cur.c3);
+      cur[key] = !!val;
+      var nowDone = !!(cur.c1 && cur.c2 && cur.c3);
+      save();
+      return { prevDone: prevDone, nowDone: nowDone, count: (cur.c1 ? 1 : 0) + (cur.c2 ? 1 : 0) + (cur.c3 ? 1 : 0) };
+    },
+    isExpCompleted: function (expId) {
+      var cur = state.expChecks[expId];
+      return !!(cur && cur.c1 && cur.c2 && cur.c3);
+    },
+    completedExpCount: function () {
+      return Object.keys(state.expChecks).filter(function (k) {
+        var c = state.expChecks[k];
+        return c && c.c1 && c.c2 && c.c3;
+      }).length;
+    },
+
     getDesignEdit: function (exp, key) { return (state.designEdits[exp] || {})[key]; },
     setDesignEdit: function (exp, key, html) {
       (state.designEdits[exp] = state.designEdits[exp] || {})[key] = html;
@@ -78,7 +121,7 @@ PHYS.store = (function () {
 
     exportJSON: function () {
       return JSON.stringify({
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         data: state
       }, null, 2);
@@ -93,7 +136,10 @@ PHYS.store = (function () {
         designEdits: incoming.designEdits || {},
         starredPitfalls: incoming.starredPitfalls || {},
         clearedPitfalls: incoming.clearedPitfalls || {},
-        learnedLessons: incoming.learnedLessons || {}
+        learnedLessons: incoming.learnedLessons || {},
+        quizDone: incoming.quizDone || {},
+        quizWrong: incoming.quizWrong || {},
+        expChecks: incoming.expChecks || {}
       };
       normalize();
       save();

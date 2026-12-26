@@ -93,7 +93,7 @@
       }
     });
 
-    // 3) 匹配速查箱公式
+    // 4) 匹配速查箱公式
     if (PHYS.toolbox && PHYS.toolbox.FORMULAS) {
       PHYS.toolbox.FORMULAS.forEach(function (g) {
         g.items.forEach(function (it) {
@@ -110,10 +110,41 @@
       });
     }
 
+    // 5) 匹配必背常数与中考估测值
+    if (PHYS.toolbox && PHYS.toolbox.CONSTANTS) {
+      PHYS.toolbox.CONSTANTS.forEach(function (c) {
+        var text = (c.name + ' ' + c.val + ' ' + c.note + ' ' + c.group).toLowerCase();
+        if (text.indexOf(key) >= 0) {
+          hits.push({
+            type: '常数估测', badge: 'orange',
+            title: c.name + '：' + c.val,
+            sub: c.note,
+            act: 'toolbox-constants'
+          });
+        }
+      });
+    }
+
+    // 6) 匹配高频排雷翻卡
+    PHYS.chapters.forEach(function (c) {
+      (c.pitfalls || []).forEach(function (p) {
+        var wrong = typeof p === 'string' ? p : p.wrong;
+        var truth = typeof p === 'string' ? '' : (p.truth + ' ' + (p.why || ''));
+        if ((wrong + ' ' + truth).toLowerCase().indexOf(key) >= 0) {
+          hits.push({
+            type: '排雷翻卡', badge: 'red',
+            title: '✗ ' + wrong,
+            sub: truth || c.bookCoord,
+            href: '#/mistakes/' + c.domain
+          });
+        }
+      });
+    });
+
     if (!hits.length) {
-      searchPop.innerHTML = '<div class="sp-empty">没有找到与「' + esc(q) + '」匹配的考点、公式或实验</div>';
+      searchPop.innerHTML = '<div class="sp-empty">没有找到与「' + esc(q) + '」匹配的考点、公式、排雷卡或实验</div>';
     } else {
-      searchPop.innerHTML = hits.slice(0, 9).map(function (h) {
+      searchPop.innerHTML = hits.slice(0, 10).map(function (h) {
         var dataAttr = h.act ? ('data-act="' + h.act + '"') : ('data-href="' + h.href + '"');
         return '<button class="sp-item" ' + dataAttr + '>' +
           '<div class="sp-top"><span class="pill ' + h.badge + '" style="padding:1px 7px;font-size:11px;">' + h.type + '</span><strong>' + esc(h.title) + '</strong></div>' +
@@ -150,6 +181,8 @@
       searchEl.value = '';
       if (item.dataset.act === 'toolbox-formulas') {
         PHYS.toolbox.open('formulas');
+      } else if (item.dataset.act === 'toolbox-constants') {
+        PHYS.toolbox.open('constants');
       } else if (item.dataset.href) {
         location.hash = item.dataset.href;
       }

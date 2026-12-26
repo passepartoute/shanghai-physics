@@ -94,7 +94,7 @@ PHYS.chapters = [
     ]
   },
   {
-    id: 'c4', no: 4, stage: 1, row: 3,
+    id: 'c4', no: 4, stage: 1, row: 3, learnSlug: 'lens-eye',
     grade: '八年级上', bookCoord: '八上 第4章 光现象与透镜',
     crossPractice: '跨学科实践：制作简易照相机与近视矫正调研',
     title: '多彩的光与凸透镜成像', short: '光现象与凸透镜', domain: 'optics',
@@ -315,7 +315,7 @@ PHYS.chapters = [
 
   /* ---------- 第四阶：热机与核心电学 ---------- */
   {
-    id: 'c13', no: 13, stage: 4, row: 0,
+    id: 'c13', no: 13, stage: 4, row: 0, learnSlug: 'heat-engine',
     grade: '九年级上', bookCoord: '九上 第14章 内能与热机',
     crossPractice: '跨学科实践：家用燃气灶热效率实测与节能建议',
     title: '内能、比热容与热机', short: '内能·比热容·热机', domain: 'heat',

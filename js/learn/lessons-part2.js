@@ -679,3 +679,328 @@ PHYS.registerLesson({
     render();
   }
 });
+
+/* ---------------------------------------------------------
+   11. 凸透镜三条特殊光线作图 & 近视/远视矫正 2D 互动课
+   --------------------------------------------------------- */
+PHYS.registerLesson({
+  slug: 'lens-eye',
+  no: '11',
+  tag: '11 · 光学作图',
+  short: '凸透镜光路与视力矫正',
+  sub: '三条特殊光线 + 近视/远视对比',
+  title: '光学作图王牌：三条特殊光线秒画实像虚像，一眼看懂近视戴凹镜！',
+  intro: '上海中考光学作图年年必考！拖动蜡烛物距 u（焦距 f = 10 cm），亲眼看三条特殊光线如何交汇成倒立实像或反向延长成正立虚像；切到“视力矫正”标签，对比近视与远视戴镜前后的光路变化。',
+  chapter: 'c4',
+  expId: 'convex-lens',
+  domain: 'optics',
+  mount: function (el) {
+    var tab = 'rays'; // rays | eye
+    var u = 24;       // cm (5..32, f = 10)
+    var eyeMode = 'myopia_raw'; // normal | myopia_raw | myopia_fix | hyper_raw | hyper_fix
+
+    el.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">' +
+        '<div class="seg" id="m11-tabs">' +
+          '<button class="active" data-t="rays">🔦 三条特殊光线实时作图</button>' +
+          '<button data-t="eye">👓 近视眼 / 远视眼矫正光路</button>' +
+        '</div>' +
+        '<div id="m11-ctrl"></div>' +
+      '</div>' +
+      '<div id="m11-stage"></div>';
+
+    function render() {
+      var ctrl = el.querySelector('#m11-ctrl');
+      var stage = el.querySelector('#m11-stage');
+      var f = 10;
+
+      if (tab === 'rays') {
+        ctrl.innerHTML =
+          '<div class="pill-row">' +
+            '<button class="chip ' + (u === 25 ? 'active' : '') + '" data-u="25">照相机 (u=25)</button>' +
+            '<button class="chip ' + (u === 20 ? 'active' : '') + '" data-u="20">等大 (u=20)</button>' +
+            '<button class="chip ' + (u === 15 ? 'active' : '') + '" data-u="15">投影仪 (u=15)</button>' +
+            '<button class="chip ' + (u === 7 ? 'active' : '') + '" data-u="7">放大镜 (u=7)</button>' +
+          '</div>';
+
+        // 坐标映射：光心 O = (330, 115)，1 cm = 8.5 px
+        var ox = 330, oy = 115, scale = 8.5, hObj = 44;
+        var objX = ox - u * scale;
+        var objTipY = oy - hObj;
+        var fL = ox - f * scale, fR = ox + f * scale;
+        var f2L = ox - 2 * f * scale, f2R = ox + 2 * f * scale;
+
+        var raysSvg = '';
+        var desc = '';
+        if (Math.abs(u - f) < 0.4) {
+          // u = f 平行光不成像
+          raysSvg =
+            /* 光线1：平行主光轴 -> 过右焦点 */
+            '<polyline points="' + objX.toFixed(1) + ',' + objTipY + ' ' + ox + ',' + objTipY + ' ' + (ox + 260) + ',' + (objTipY + (260 / (f * scale)) * hObj).toFixed(1) + '" fill="none" stroke="#dc2626" stroke-width="2.2"/>' +
+            /* 光线2：过光心 -> 直线 */
+            '<line x1="' + objX.toFixed(1) + '" y1="' + objTipY + '" x2="' + (ox + 260) + '" y2="' + (oy + (260 / (u * scale)) * hObj).toFixed(1) + '" stroke="#2563eb" stroke-width="2.2"/>' +
+            '<text x="480" y="54" font-size="13" font-weight="800" fill="#ea7a12">折射光线互相平行 → 不成像！</text>';
+          desc = '⚡ <strong>u = f = 10 cm（焦点处）</strong>：两条折射光线恰好互相平行、永不相交，因此<strong>不成像</strong>（探照灯 / 平行光源原理）。';
+        } else {
+          var v = (u * f) / (u - f); // 正为实像在右，负为虚像在左
+          var m = -v / u;            // 放大率（负=倒立）
+          var imgX = ox + v * scale;
+          var imgTipY = oy - hObj * m;
+          var isReal = v > 0;
+
+          if (isReal) {
+            var drawX = Math.min(640, imgX);
+            var drawTipY = oy + (drawX - ox) * (imgTipY - oy) / (imgX - ox);
+            raysSvg =
+              /* 1. 平行主光轴 -> 过右焦点 F -> 像尖 */
+              '<polyline points="' + objX.toFixed(1) + ',' + objTipY + ' ' + ox + ',' + objTipY + ' ' + drawX.toFixed(1) + ',' + drawTipY.toFixed(1) + '" fill="none" stroke="#dc2626" stroke-width="2.2"/>' +
+              /* 2. 过光心 O -> 直线到像尖 */
+              '<line x1="' + objX.toFixed(1) + '" y1="' + objTipY + '" x2="' + drawX.toFixed(1) + '" y2="' + drawTipY.toFixed(1) + '" stroke="#2563eb" stroke-width="2.2"/>' +
+              /* 3. 过左焦点 F -> 透镜 -> 平行主光轴 */
+              '<polyline points="' + objX.toFixed(1) + ',' + objTipY + ' ' + ox + ',' + drawTipY.toFixed(1) + ' ' + drawX.toFixed(1) + ',' + drawTipY.toFixed(1) + '" fill="none" stroke="#0d9488" stroke-width="2"/>' +
+              /* 实像箭头 */
+              '<line x1="' + drawX.toFixed(1) + '" y1="' + oy + '" x2="' + drawX.toFixed(1) + '" y2="' + drawTipY.toFixed(1) + '" stroke="#ea7a12" stroke-width="4"/>' +
+              '<text x="' + Math.min(612, drawX + 8).toFixed(1) + '" y="' + Math.min(208, drawTipY + 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#ea7a12">实像</text>';
+            var kind = u > 20 ? '倒立、缩小、实像（照相机）' : (u === 20 ? '倒立、等大、实像（测焦距）' : '倒立、放大、实像（投影仪）');
+            desc = '✅ <strong>u = ' + u + ' cm，像距 v = ' + v.toFixed(1) + ' cm</strong> → 成<strong>' + kind + '</strong>。红线（平行过焦）、蓝线（过光心不变）、绿线（过焦平行）三线精准交于像尖！';
+          } else {
+            // 虚像（u < f）：右侧真实光线发散，左侧虚线反向延长相交
+            var vImgX = Math.max(24, imgX);
+            var vImgTipY = Math.max(18, imgTipY);
+            var rightEnd1Y = objTipY + ((220) / (f * scale)) * hObj;
+            var rightEnd2Y = oy + (220 / (u * scale)) * hObj;
+            raysSvg =
+              /* 右侧发散实线 */
+              '<polyline points="' + objX.toFixed(1) + ',' + objTipY + ' ' + ox + ',' + objTipY + ' 550,' + rightEnd1Y.toFixed(1) + '" fill="none" stroke="#dc2626" stroke-width="2.2"/>' +
+              '<line x1="' + objX.toFixed(1) + '" y1="' + objTipY + '" x2="550" y2="' + rightEnd2Y.toFixed(1) + '" stroke="#2563eb" stroke-width="2.2"/>' +
+              /* 左侧反向延长虚线 */
+              '<line x1="' + ox + '" y1="' + objTipY + '" x2="' + vImgX.toFixed(1) + '" y2="' + vImgTipY.toFixed(1) + '" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4"/>' +
+              '<line x1="' + objX.toFixed(1) + '" y1="' + objTipY + '" x2="' + vImgX.toFixed(1) + '" y2="' + vImgTipY.toFixed(1) + '" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4"/>' +
+              /* 虚像虚线箭头 */
+              '<line x1="' + vImgX.toFixed(1) + '" y1="' + oy + '" x2="' + vImgX.toFixed(1) + '" y2="' + vImgTipY.toFixed(1) + '" stroke="#ea7a12" stroke-width="3.6" stroke-dasharray="5 3"/>' +
+              '<text x="' + (vImgX - 6).toFixed(1) + '" y="' + Math.max(16, vImgTipY - 4).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#ea7a12">正立放大虚像</text>';
+            desc = '🔍 <strong>u = ' + u + ' cm &lt; f (10 cm)</strong> → 右侧折射光线发散不会相交，把折射光线<strong>反向延长（虚线）</strong>在同侧交于一点，成<strong>正立、放大的虚像（放大镜）</strong>！';
+          }
+        }
+
+        stage.innerHTML =
+          '<label class="lc-slider-row" style="margin-bottom:10px;"><span>拖动蜡烛物距 u（f = 10 cm）</span><input id="m11-u" type="range" min="5" max="32" step="1" value="' + u + '"><output>' + u + ' cm</output></label>' +
+          '<div class="lc-svg-box"><svg viewBox="0 0 660 220">' +
+            '<line x1="16" y1="' + oy + '" x2="644" y2="' + oy + '" stroke="#94a3b8" stroke-dasharray="6 4"/>' +
+            /* 凸透镜双箭头符号 */
+            '<line x1="' + ox + '" y1="22" x2="' + ox + '" y2="208" stroke="#0284c7" stroke-width="3"/>' +
+            '<polyline points="' + (ox - 8) + ',32 ' + ox + ',22 ' + (ox + 8) + ',32" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
+            '<polyline points="' + (ox - 8) + ',198 ' + ox + ',208 ' + (ox + 8) + ',198" fill="none" stroke="#0284c7" stroke-width="2.5"/>' +
+            /* 焦点与二倍焦距点 */
+            '<circle cx="' + fL + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fL + '" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
+            '<circle cx="' + fR + '" cy="' + oy + '" r="3.5" fill="#dc2626"/><text x="' + fR + '" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F</text>' +
+            '<circle cx="' + f2L + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2L + '" y="132" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
+            '<circle cx="' + f2R + '" cy="' + oy + '" r="3" fill="#64748b"/><text x="' + f2R + '" y="132" text-anchor="middle" font-size="10.5" fill="#64748b">2F</text>' +
+            '<text x="' + (ox + 8) + '" y="132" font-size="11" font-weight="700" fill="#0284c7">O</text>' +
+            /* 物体箭头 */
+            '<line x1="' + objX.toFixed(1) + '" y1="' + oy + '" x2="' + objX.toFixed(1) + '" y2="' + objTipY + '" stroke="#0f172a" stroke-width="4"/>' +
+            '<polygon points="' + (objX - 5).toFixed(1) + ',' + (objTipY + 8) + ' ' + (objX + 5).toFixed(1) + ',' + (objTipY + 8) + ' ' + objX.toFixed(1) + ',' + objTipY + '" fill="#0f172a"/>' +
+            raysSvg +
+            /* 图例 */
+            '<text x="20" y="20" font-size="11" font-weight="700" fill="#dc2626">━ 红：平行主光轴 → 过焦点 F</text>' +
+            '<text x="200" y="20" font-size="11" font-weight="700" fill="#2563eb">━ 蓝：过光心 O 方向不变</text>' +
+            '<text x="368" y="20" font-size="11" font-weight="700" fill="#0d9488">━ 绿：过焦点 F → 平行射出</text>' +
+          '</svg></div>' +
+          '<div class="lc-note" style="margin-top:10px;">' + desc + '</div>';
+
+        stage.querySelector('#m11-u').addEventListener('input', function (e) { u = parseInt(e.target.value, 10); render(); });
+        ctrl.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-u]');
+          if (!b) return;
+          u = parseInt(b.dataset.u, 10);
+          render();
+        });
+      } else {
+        var eyeModes = [
+          { id: 'myopia_raw', name: '近视眼（未戴镜）', fx: 392, glass: 'none', note: '⚠️ <strong>近视眼成因</strong>：晶状体太厚（折光能力太强），远处平行光提前会聚在<strong>视网膜前方</strong>，看远模糊！' },
+          { id: 'myopia_fix', name: '近视 + 凹透镜矫正', fx: 448, glass: 'concave', note: '✅ <strong>近视矫正原理</strong>：眼前配戴<strong>凹透镜</strong>先把光线发散一点，晶状体再会聚时，像恰好后移落在<strong>视网膜</strong>上！' },
+          { id: 'hyper_raw',  name: '远视眼（未戴镜）', fx: 492, glass: 'none', note: '⚠️ <strong>远视/老花眼成因</strong>：晶状体太薄（折光能力太弱），近处物体的像落在<strong>视网膜后方</strong>，看近模糊！' },
+          { id: 'hyper_fix',  name: '远视 + 凸透镜矫正', fx: 448, glass: 'convex', note: '✅ <strong>远视矫正原理</strong>：眼前配戴<strong>凸透镜</strong>提前会聚光线，晶状体再折射后，像恰好前移落在<strong>视网膜</strong>上！' }
+        ];
+        var em = eyeModes.find(function (x) { return x.id === eyeMode; }) || eyeModes[0];
+        ctrl.innerHTML = '<div class="pill-row">' + eyeModes.map(function (m) {
+          return '<button class="chip ' + (m.id === eyeMode ? 'active' : '') + '" data-em="' + m.id + '">' + m.name + '</button>';
+        }).join('') + '</div>';
+
+        var glassSvg = '';
+        var midYTop = 64, midYBot = 146;
+        if (em.glass === 'concave') {
+          glassSvg = '<path d="M 190 46 Q 202 105 190 164 L 210 164 Q 198 105 210 46 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="200" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2563eb">凹透镜（发散）</text>';
+          midYTop = 54; midYBot = 156;
+        } else if (em.glass === 'convex') {
+          glassSvg = '<path d="M 200 46 Q 218 105 200 164 Q 182 105 200 46 Z" fill="#fef3c7" stroke="#ea7a12" stroke-width="2"/><text x="200" y="36" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ea7a12">凸透镜（会聚）</text>';
+          midYTop = 74; midYBot = 136;
+        }
+
+        stage.innerHTML =
+          '<div class="lc-svg-box"><svg viewBox="0 0 600 205">' +
+            /* 眼球轮廓（右壁视网膜在 x = 448） */
+            '<circle cx="370" cy="105" r="78" fill="#f8fafc" stroke="#475569" stroke-width="2.6"/>' +
+            '<path d="M 442 54 A 78 78 0 0 1 442 156" fill="none" stroke="#0d9488" stroke-width="4.5"/>' +
+            '<text x="462" y="180" font-size="12" font-weight="800" fill="#0f766e">视网膜</text>' +
+            /* 晶状体 */
+            '<ellipse cx="305" cy="105" rx="14" ry="42" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>' +
+            '<text x="305" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">晶状体</text>' +
+            glassSvg +
+            /* 上下两条光线 */
+            '<polyline points="40,64 200,64 305,' + midYTop + ' ' + em.fx + ',105" fill="none" stroke="#dc2626" stroke-width="2.4"/>' +
+            '<polyline points="40,146 200,146 305,' + midYBot + ' ' + em.fx + ',105" fill="none" stroke="#dc2626" stroke-width="2.4"/>' +
+            '<circle cx="' + em.fx + '" cy="105" r="5" fill="' + (em.fx === 448 ? '#0d9488' : '#dc2626') + '"/>' +
+            '<text x="' + em.fx + '" y="94" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + (em.fx === 448 ? '#0f766e' : '#dc2626') + '">' +
+              (em.fx === 448 ? '清晰成像！' : (em.fx < 448 ? '像在视网膜前' : '像在视网膜后')) +
+            '</text>' +
+          '</svg></div>' +
+          '<div class="lc-note" style="margin-top:10px;">' + em.note + '</div>';
+
+        ctrl.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-em]');
+          if (!b) return;
+          eyeMode = b.dataset.em;
+          render();
+        });
+      }
+    }
+
+    el.querySelector('#m11-tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-t]');
+      if (!b) return;
+      tab = b.dataset.t;
+      el.querySelectorAll('#m11-tabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
+      render();
+    });
+    render();
+  }
+});
+
+/* ---------------------------------------------------------
+   12. 四冲程汽油机动画 & 4:2:1 冲程计算器
+   --------------------------------------------------------- */
+PHYS.registerLesson({
+  slug: 'heat-engine',
+  no: '12',
+  tag: '12 · 热机与能量',
+  short: '四冲程汽油机与 4:2:1',
+  sub: '活塞气门动画 + 转速算做功次数',
+  title: '四冲程内燃机：盯紧进排气门和活塞方向，牢记“4 冲程 = 2 圈 = 1 次做功”',
+  intro: '考试给一幅汽油机剖面图让你判断是哪个冲程、发生了什么能量转化，或者给转速让你算每秒做功次数。点按 4 个冲程（或自动循环演示），并用右侧计算器练熟 4:2:1 比例！',
+  chapter: 'c13',
+  domain: 'heat',
+  mount: function (el) {
+    var strokes = [
+      { id: 0, name: '① 吸气冲程', inOpen: true,  outOpen: false, dir: 'down', spark: false, pistonY: 118, gas: '#dbeafe', energy: '无主要能量转化（靠飞轮惯性完成）', desc: '<strong>进气门打开、排气门关闭</strong>，活塞<strong>向下</strong>运动，把汽油和空气的混合物吸入气缸。' },
+      { id: 1, name: '② 压缩冲程', inOpen: false, outOpen: false, dir: 'up',   spark: false, pistonY: 74,  gas: '#fed7aa', energy: '机械能 → 内能（气体被压缩升温）', desc: '<strong>两气门全关</strong>，活塞<strong>向上</strong>运动，强力压缩燃料混合物，内能增大、温度升高。' },
+      { id: 2, name: '③ 做功冲程', inOpen: false, outOpen: false, dir: 'down', spark: true,  pistonY: 122, gas: '#fecaca', energy: '内能 → 机械能（唯一对外做功冲程！）', desc: '<strong>两气门全关</strong>，火花塞点火产生电火花，高温高压燃气推动活塞<strong>向下</strong>运动，对外输出机械能！' },
+      { id: 3, name: '④ 排气冲程', inOpen: false, outOpen: true,  dir: 'up',   spark: false, pistonY: 74,  gas: '#e2e8f0', energy: '无主要能量转化（靠飞轮惯性完成）', desc: '<strong>进气门关闭、排气门打开</strong>，活塞<strong>向上</strong>运动，把燃烧后的废气排出气缸。' }
+    ];
+    var cur = 2;
+    var rpm = 1200;
+    var timer = null;
+
+    el.innerHTML =
+      '<div class="lc-controls">' +
+        '<div class="pill-row" id="m12-btns">' +
+          strokes.map(function (s) {
+            return '<button class="chip ' + (s.id === cur ? 'active' : '') + '" data-s="' + s.id + '">' + s.name + '</button>';
+          }).join('') +
+          '<button class="btn small primary" id="m12-play" style="margin-left:auto;">▶ 自动循环演示</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lc-split">' +
+        '<div class="lc-svg-box"><svg id="m12-svg" viewBox="0 0 320 220"></svg></div>' +
+        '<div>' +
+          '<div class="lc-note" id="m12-desc" style="margin-bottom:10px;"></div>' +
+          '<div class="tb-conv-box">' +
+            '<div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">🧮 4:2:1 转速计算器（曲轴转速 r/min）</div>' +
+            '<div class="pill-row" id="m12-rpms" style="margin-bottom:8px;">' +
+              [600, 1200, 1800, 2400, 3600].map(function (r) {
+                return '<button class="chip ' + (r === rpm ? 'active' : '') + '" data-rpm="' + r + '">' + r + ' r/min</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="lc-metrics" id="m12-calc"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    function render() {
+      var s = strokes[cur];
+      el.querySelectorAll('#m12-btns .chip').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.s, 10) === cur); });
+      el.querySelectorAll('#m12-rpms .chip').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.rpm, 10) === rpm); });
+
+      var py = s.pistonY;
+      el.querySelector('#m12-svg').innerHTML =
+        '<defs>' +
+          '<marker id="m12-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="#2563eb"/></marker>' +
+        '</defs>' +
+        /* 气缸内部气体 */
+        '<rect x="104" y="42" width="112" height="' + (py - 42) + '" fill="' + s.gas + '"/>' +
+        /* 气缸壁 */
+        '<polyline points="104,42 104,170" fill="none" stroke="#334155" stroke-width="5"/>' +
+        '<polyline points="216,42 216,170" fill="none" stroke="#334155" stroke-width="5"/>' +
+        '<line x1="101" y1="42" x2="219" y2="42" stroke="#334155" stroke-width="5"/>' +
+        /* 进气门（左） */
+        '<line x1="128" y1="16" x2="128" y2="' + (s.inOpen ? 54 : 42) + '" stroke="' + (s.inOpen ? '#0d9488' : '#64748b') + '" stroke-width="3.5"/>' +
+        '<line x1="116" y1="' + (s.inOpen ? 54 : 42) + '" x2="140" y2="' + (s.inOpen ? 54 : 42) + '" stroke="' + (s.inOpen ? '#0d9488' : '#64748b') + '" stroke-width="5"/>' +
+        '<text x="90" y="26" text-anchor="end" font-size="11" font-weight="800" fill="' + (s.inOpen ? '#0f766e' : '#64748b') + '">进气门' + (s.inOpen ? '开' : '关') + '</text>' +
+        /* 排气门（右） */
+        '<line x1="192" y1="16" x2="192" y2="' + (s.outOpen ? 54 : 42) + '" stroke="' + (s.outOpen ? '#ea7a12' : '#64748b') + '" stroke-width="3.5"/>' +
+        '<line x1="180" y1="' + (s.outOpen ? 54 : 42) + '" x2="204" y2="' + (s.outOpen ? 54 : 42) + '" stroke="' + (s.outOpen ? '#ea7a12' : '#64748b') + '" stroke-width="5"/>' +
+        '<text x="230" y="26" font-size="11" font-weight="800" fill="' + (s.outOpen ? '#c2410c' : '#64748b') + '">排气门' + (s.outOpen ? '开' : '关') + '</text>' +
+        /* 火花塞（中） */
+        '<rect x="155" y="20" width="10" height="24" rx="2" fill="#475569"/>' +
+        (s.spark ? '<polygon points="160,46 151,62 162,58 156,74 170,55 160,57" fill="#f59e0b" stroke="#dc2626" stroke-width="1"/>' : '') +
+        /* 活塞与连杆 */
+        '<rect x="108" y="' + py + '" width="104" height="24" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>' +
+        '<line x1="160" y1="' + (py + 24) + '" x2="160" y2="192" stroke="#475569" stroke-width="6" stroke-linecap="round"/>' +
+        '<circle cx="160" cy="194" r="14" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>' +
+        /* 活塞运动方向箭头 */
+        '<line x1="248" y1="' + (s.dir === 'down' ? 76 : 138) + '" x2="248" y2="' + (s.dir === 'down' ? 138 : 76) + '" stroke="#2563eb" stroke-width="3.2" marker-end="url(#m12-a)"/>' +
+        '<text x="256" y="112" font-size="11.5" font-weight="800" fill="#2563eb">活塞' + (s.dir === 'down' ? '下行' : '上行') + '</text>';
+
+      el.querySelector('#m12-desc').innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+          '<strong style="font-size:15px;">' + s.name + '</strong>' +
+          '<span class="pill ' + (cur === 2 ? 'red' : (cur === 1 ? 'orange' : 'blue')) + '">' + s.energy + '</span>' +
+        '</div>' +
+        '<div>' + s.desc + '</div>';
+
+      var rps = rpm / 60;
+      var strokesPerSec = rps * 2;
+      var powerPerSec = rps / 2;
+      el.querySelector('#m12-calc').innerHTML =
+        '<div class="lc-metric"><span>每秒转数（÷60）</span><strong>' + rps + ' 转/秒</strong></div>' +
+        '<div class="lc-metric"><span>每秒冲程数（×2）</span><strong style="color:var(--blue)">' + strokesPerSec + ' 个/秒</strong></div>' +
+        '<div class="lc-metric"><span>每秒对外做功（÷2）</span><strong style="color:var(--red)">' + powerPerSec + ' 次/秒</strong></div>';
+    }
+
+    el.querySelector('#m12-btns').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-s]');
+      if (!b) return;
+      cur = parseInt(b.dataset.s, 10);
+      render();
+    });
+    el.querySelector('#m12-rpms').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rpm]');
+      if (!b) return;
+      rpm = parseInt(b.dataset.rpm, 10);
+      render();
+    });
+    var playBtn = el.querySelector('#m12-play');
+    playBtn.addEventListener('click', function () {
+      if (timer) {
+        clearInterval(timer); timer = null;
+        playBtn.textContent = '▶ 自动循环演示';
+      } else {
+        playBtn.textContent = '⏸ 暂停循环';
+        timer = setInterval(function () { cur = (cur + 1) % 4; render(); }, 1300);
+      }
+    });
+
+    render();
+    return function cleanup() { if (timer) clearInterval(timer); };
+  }
+});

@@ -31,9 +31,9 @@ PHYS.views.learn = function (root, param) {
 
       '<div class="learn-feed" id="learn-feed">' +
         '<div class="page-head" style="margin-bottom:14px;">' +
-          '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制） · 10 节 2D 模型互动建构微课</div>' +
+          '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制） · ' + lessons.length + ' 节 2D 模型互动建构微课</div>' +
           '<h1 class="page-title">概念建构课：亲手推一遍，胜过死背十遍公式</h1>' +
-          '<p class="page-sub">专为 3D 实验台之外的高频建模与中考压轴难点设计（运动图像、声波、物态、平衡力、柱体切割、浮沉、力臂滑轮、动态电路 ΔU/ΔI、电路故障、多档位与家庭用电）。</p>' +
+          '<p class="page-sub">全覆盖初中物理全部高频建模与上海中考压轴难点（运动图像、声波、物态、平衡力、柱体切割、浮沉、力臂滑轮、动态电路 ΔU/ΔI、电路故障、多档位家庭用电、光学作图与视力矫正、四冲程热机）。</p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -79,7 +79,8 @@ PHYS.views.learn = function (root, param) {
     PHYS.toolbox.open('formulas');
   });
 
-  // 渲染 10 节微课卡片并挂载交互
+  // 渲染微课卡片并挂载交互（收集子微课清理函数）
+  var lessonCleanups = [];
   lessons.forEach(function (l) {
     var chap = PHYS.chapterById(l.chapter);
     var exp = l.expId ? PHYS.expById(l.expId) : null;
@@ -103,7 +104,7 @@ PHYS.views.learn = function (root, param) {
           '<div class="pill-row">' +
             (chap ? '<a class="btn small" href="#/map/' + chap.id + '">🗺️ 对应模块</a>' : '') +
             (exp ? '<a class="btn small" style="border-color:var(--teal);color:var(--teal);" href="#/exp/' + exp.id + '">⚡ 去 3D 实验台：' + esc(exp.title) + '</a>' : '') +
-            '<a class="btn small primary" href="#/mistakes/' + l.domain + '">💣 趁热打铁：刷本板块排雷卡 →</a>' +
+            '<a class="btn small primary" href="#/quiz/lesson-' + l.slug + '">🎯 趁热打铁：练本节专项题 →</a>' +
           '</div>' +
         '</div>' +
       '</article>'
@@ -111,7 +112,8 @@ PHYS.views.learn = function (root, param) {
 
     feedEl.appendChild(card);
     try {
-      l.mount(card.querySelector('.learn-sandbox'));
+      var fn = l.mount(card.querySelector('.learn-sandbox'));
+      if (typeof fn === 'function') lessonCleanups.push(fn);
     } catch (err) {
       card.querySelector('.learn-sandbox').innerHTML = '<div class="callout">加载互动沙盒失败：' + esc(err.message) + '</div>';
     }
@@ -152,5 +154,6 @@ PHYS.views.learn = function (root, param) {
 
   return function cleanup() {
     if (observer) observer.disconnect();
+    lessonCleanups.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } });
   };
 };

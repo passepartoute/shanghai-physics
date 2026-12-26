@@ -78,7 +78,7 @@ PHYS.views.map = function (root, param) {
     '<div class="page-head">' +
       '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制 · 沪科版新教材） · 学生自学导航图</div>' +
       '<h1 class="page-title">2026 上海初中物理知识依赖全景图：先学谁、靠什么、通往哪，一图看穿</h1>' +
-      '<p class="page-sub">覆盖八年级上下册 + 九年级上下册 + 上海中考综合压轴（共 <strong>' + PHYS.chapters.length + ' 大核心模块 × ' + edgeCount + ' 条因果逻辑链</strong>）。卡壳时单击节点看 <strong style="color:var(--orange)">🟠 需先补哪块地基</strong> 与 <strong style="color:var(--teal)">🟢 学完能解锁什么</strong>，联动 <strong>' + (PHYS.lessons ? PHYS.lessons.length : 10) + ' 节 2D 概念建构课</strong>、<strong>' + readyCount + ' 个 3D 实验台</strong>与公式速查箱。</p>' +
+      '<p class="page-sub">覆盖八年级上下册 + 九年级上下册 + 上海中考综合压轴（共 <strong>' + PHYS.chapters.length + ' 大核心模块 × ' + edgeCount + ' 条因果逻辑链</strong>）。卡壳时单击节点看 <strong style="color:var(--orange)">🟠 需先补哪块地基</strong> 与 <strong style="color:var(--teal)">🟢 学完能解锁什么</strong>，联动 <strong>' + (PHYS.lessons ? PHYS.lessons.length : 10) + ' 节 2D 概念建构课</strong>、<strong>' + readyCount + ' 个 3D 实验台</strong>与 <strong>' + (PHYS.quizBank ? PHYS.quizBank.length : 80) + ' 题闯关自测</strong>。</p>' +
       '<div class="pill-row" style="margin-top:12px;">' +
         '<button class="btn" id="btn-open-toolbox" style="border-color:#fca5a5;background:#fff5f5;color:#b91c1c;">🧰 物理公式 & 规律速查箱</button>' +
         '<a class="btn primary" href="#/learn" style="background:var(--teal);border-color:var(--teal);">📘 先去概念建构课手推导 →</a>' +
@@ -352,7 +352,10 @@ PHYS.views.map = function (root, param) {
             return '<div class="exp-link">' +
               '<div><strong>#' + String(e.no).padStart(2, '0') + ' ' + e.icon + ' ' + esc(e.full) + '</strong>' +
               '<div class="muted" style="font-size:12px;margin-top:2px;">' + esc(e.desc) + '</div></div>' +
-              '<a class="btn primary small" style="background:var(--teal);border-color:var(--teal);white-space:nowrap;" href="#/exp/' + e.id + '">⚡ 动手做实验 →</a>' +
+              '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+                '<a class="btn small" href="#/quiz/exp/' + e.id + '">自测</a>' +
+                '<a class="btn primary small" style="background:var(--teal);border-color:var(--teal);white-space:nowrap;" href="#/exp/' + e.id + '">⚡ 动手做实验 →</a>' +
+              '</div>' +
             '</div>';
           }).join('') +
         '</div>'
@@ -423,8 +426,9 @@ PHYS.views.map = function (root, param) {
 
           '<div class="pill-row" style="margin-top:12px;">' +
             (c.learnSlug ? '<a class="btn small primary" style="background:var(--teal);border-color:var(--teal);" href="#/learn/' + c.learnSlug + '">📘 进互动概念课手推导 →</a>' : '') +
-            '<button class="btn small" id="btn-chap-toolbox">🧰 查本板块公式与模板</button>' +
-            '<a class="btn small" href="#/mistakes/' + c.domain + '">💣 刷本板块排雷翻卡 →</a>' +
+            '<a class="btn small primary" href="#/quiz/chap-' + c.id + '">🎯 测一测本章真题 →</a>' +
+            '<button class="btn small" id="btn-chap-toolbox">🧰 查本板块公式</button>' +
+            '<a class="btn small" href="#/mistakes/' + c.domain + '">💣 排雷翻卡</a>' +
           '</div>' +
 
           expCardsHtml +

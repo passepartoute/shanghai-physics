@@ -25,16 +25,17 @@ PHYS.views.lab = function (root, param) {
   };
 
   var readyCount = PHYS.experiments.filter(PHYS.isReady).length;
+  var doneExpCount = PHYS.store.completedExpCount();
 
   root.innerHTML =
     '<div class="page-head">' +
       '<div class="eyebrow">对标 2024–2026 上海初中物理（五四学制 · 沪科版） · 3D 虚拟实验台</div>' +
       '<h1 class="page-title">上海初中物理 ' + PHYS.experiments.length + ' 个 3D 互动实验台</h1>' +
-      '<p class="page-sub">覆盖全部 22 个课标必做实验 + 3D 实物自由连线测电功率（共 ' + PHYS.experiments.length + ' 个实验台）。亲手调器材、读真实量程分度值、试错看反常现象。</p>' +
+      '<p class="page-sub">覆盖全部 22 个课标必做实验 + 3D 实物自由连线测电功率（共 ' + PHYS.experiments.length + ' 个实验台）。完成 3 项探索打卡自动点亮对应知识模块掌握进度！</p>' +
       '<div class="pill-row" style="margin-top:10px;">' +
         '<span class="pill teal">⚡ 已上线 3D 实验 ' + readyCount + ' / ' + PHYS.experiments.length + '</span>' +
-        '<span class="pill blue">🧰 实验内嵌公式速查箱</span>' +
-        '<span class="pill orange">💬 边做边想 + 我的错题记录</span>' +
+        '<span class="pill blue">✅ 已探索打卡通关 ' + doneExpCount + ' / ' + PHYS.experiments.length + '</span>' +
+        '<span class="pill orange">🎯 每页配考点自测 + 公式速查箱</span>' +
         '<span class="pill">🔌 纯本地 Three.js · 离线可用</span>' +
       '</div>' +
     '</div>' +
@@ -80,12 +81,13 @@ PHYS.views.lab = function (root, param) {
   function cardHtml(e) {
     var dom = PHYS.domains[e.domain];
     var ready = PHYS.isReady(e);
+    var done = PHYS.store.isExpCompleted(e.id);
     var c = PHYS.chapterById(e.chapter);
     var noStr = String(e.no).padStart(2, '0');
     return '<article class="card exp-card">' +
       '<a href="#/exp/' + e.id + '" class="exp-thumb" style="color:inherit;">' +
         '<span class="badge-no">#' + noStr + ' · ' + esc(e.type) + '</span>' +
-        '<span class="badge-status pill ' + (ready ? 'teal' : '') + '">' + (ready ? '⚡ 3D 互动已上线' : '待嵌入') + '</span>' +
+        '<span class="badge-status pill ' + (done ? 'blue' : (ready ? 'teal' : '')) + '">' + (done ? '✅ 已打卡通关' : (ready ? '⚡ 3D 互动已上线' : '待嵌入')) + '</span>' +
         '<span aria-hidden="true">' + e.icon + '</span>' +
       '</a>' +
       '<div class="exp-body">' +
@@ -99,6 +101,7 @@ PHYS.views.lab = function (root, param) {
       '<div class="exp-foot">' +
         '<span class="muted" style="font-size:12px;">' + (ready ? '● 3D 互动 + 边做边想' : '○ 框架已就绪') + '</span>' +
         '<div class="links">' +
+          '<a href="#/quiz/exp/' + e.id + '">自测</a>' +
           '<a href="#/map/' + c.id + '">对应考点</a>' +
           '<a href="#/exp/' + e.id + '" style="font-weight:700;color:var(--teal);">' + (ready ? '⚡ 动手做实验 →' : '查看占位 →') + '</a>' +
         '</div>' +

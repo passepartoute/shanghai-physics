@@ -78,6 +78,7 @@ PHYS.views.exp = function (root, id) {
         '</div>' +
         '<div class="readouts" id="exp-readouts"></div>' +
         '<button class="btn small" id="btn-exp-toolbox" style="border-color:#fca5a5;background:#fff5f5;color:#b91c1c;">🧰 速查箱</button>' +
+        '<a class="btn small primary" style="background:var(--teal);border-color:var(--teal);" href="#/quiz/exp/' + exp.id + '">🎯 测一测考点</a>' +
         '<button class="btn small" id="btn-fullscreen">⛶ 全屏沉浸</button>' +
         '<div class="dropdown">' +
           '<button class="btn small" id="btn-tools">学习工具 ▾</button>' +
@@ -109,6 +110,7 @@ PHYS.views.exp = function (root, id) {
             '<button class="active" data-tab="lab">实验台</button>' +
             '<button data-tab="data">数据 <span id="data-count" class="muted" style="font-weight:500;">(0)</span></button>' +
           '</div>' +
+          '<div class="exp-checkin" id="exp-checkin"></div>' +
           '<div class="side-body" id="side-lab"></div>' +
           '<div class="side-body hidden" id="side-data"></div>' +
         '</aside>' +
@@ -148,6 +150,46 @@ PHYS.views.exp = function (root, id) {
   var sideLabEl = root.querySelector('#side-lab');
   var sideDataEl = root.querySelector('#side-data');
   var dataCountEl = root.querySelector('#data-count');
+  var checkinEl = root.querySelector('#exp-checkin');
+
+  /* ---------- 探索任务打卡（0/3，完成后自动点亮所属章节掌握状态） ---------- */
+  function renderCheckin() {
+    var ck = PHYS.store.getExpChecks(exp.id);
+    var cnt = (ck.c1 ? 1 : 0) + (ck.c2 ? 1 : 0) + (ck.c3 ? 1 : 0);
+    checkinEl.innerHTML =
+      '<div class="ck-head">' +
+        '<span>🎯 探索证据打卡 <strong>' + cnt + ' / 3</strong></span>' +
+        '<span class="ck-badge ' + (cnt === 3 ? 'done' : '') + '">' + (cnt === 3 ? '✅ 已通关并点亮本章' : '完成自动点亮掌握') + '</span>' +
+      '</div>' +
+      '<div class="ck-chips">' +
+        '<button class="ck-chip ' + (ck.c1 ? 'ok' : '') + '" data-ck="c1">' + (ck.c1 ? '✓ ' : '1 ') + '动手调参观察</button>' +
+        '<button class="ck-chip ' + (ck.c2 ? 'ok' : '') + '" data-ck="c2">' + (ck.c2 ? '✓ ' : '2 ') + '采数 / 换情境</button>' +
+        '<button class="ck-chip ' + (ck.c3 ? 'ok' : '') + '" data-ck="c3">' + (ck.c3 ? '✓ ' : '3 ') + '核对边做边想</button>' +
+      '</div>';
+  }
+  function markCheck(key, allowToggle) {
+    var ck = PHYS.store.getExpChecks(exp.id);
+    if (!allowToggle && ck[key]) return;
+    var nextVal = allowToggle ? !ck[key] : true;
+    var res = PHYS.store.setExpCheck(exp.id, key, nextVal);
+    renderCheckin();
+    if (res.nowDone && !res.prevDone) {
+      PHYS.store.setMastered(exp.chapter, true);
+      ui.updateProgress();
+      ui.toast('🎉 探索打卡 3/3 完成！已自动点亮「' + (chap.short || chap.title) + '」掌握进度');
+    }
+  }
+  checkinEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ck]');
+    if (!b) return;
+    markCheck(b.dataset.ck, true);
+  });
+  sideLabEl.addEventListener('input', function () { markCheck('c1', false); });
+  sideLabEl.addEventListener('click', function (e) {
+    if (e.target.closest('button, input, select')) markCheck('c1', false);
+  });
+  scenesEl.addEventListener('click', function () { markCheck('c2', false); });
+  renderCheckin();
 
   // 侧边栏切换
   root.querySelectorAll('.side-tabs button').forEach(function (btn) {
@@ -179,9 +221,9 @@ PHYS.views.exp = function (root, id) {
   }
   renderAsk();
 
-  root.querySelector('#btn-ans').addEventListener('click', function () { showAns = !showAns; renderAsk(); });
+  root.querySelector('#btn-ans').addEventListener('click', function () { showAns = !showAns; if (showAns) markCheck('c3', false); renderAsk(); });
   root.querySelector('#btn-prev-q').addEventListener('click', function () { if (qIdx > 0) { qIdx--; showAns = false; renderAsk(); } });
-  root.querySelector('#btn-next-q').addEventListener('click', function () { if (qIdx < questions.length - 1) { qIdx++; showAns = false; renderAsk(); } });
+  root.querySelector('#btn-next-q').addEventListener('click', function () { if (qIdx < questions.length - 1) { qIdx++; showAns = false; markCheck('c3', false); renderAsk(); } });
 
   var btnBigQ = root.querySelector('#btn-big-q');
   btnBigQ.addEventListener('click', function () {
@@ -245,7 +287,10 @@ PHYS.views.exp = function (root, id) {
       return insetCanvas;
     },
     setInsetSub: function (sub) { insetTitleSub.textContent = sub || ''; },
-    setDataCount: function (n) { dataCountEl.textContent = '(' + n + ')'; },
+    setDataCount: function (n) {
+      dataCountEl.textContent = '(' + n + ')';
+      if (n > 0) markCheck('c2', false);
+    },
     toast: ui.toast
   };
 

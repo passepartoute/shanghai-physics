@@ -14,49 +14,52 @@ PHYS.views.design = function (root, expId) {
   var mod = exp.module && PHYS.modules[exp.module];
   var editing = false;
 
-  // 若该实验模块没有自带精编教案，基于沪科版章节与实验信息自动生成标准教案骨架
+  // 若该实验模块没有自带精编导学，基于新版教材章节与实验信息自动生成标准导学骨架
   function getDesignData() {
     if (mod && mod.design) return mod.design;
-    var pitText = (chap.pitfalls && chap.pitfalls[0]) || '实验操作规范与数据误差分析';
+    var rawPit = chap.pitfalls && chap.pitfalls[0];
+    var pitText = !rawPit
+      ? '实验操作规范与数据误差分析'
+      : (typeof rawPit === 'string' ? rawPit : (rawPit.wrong + '（正解：' + rawPit.truth + '）'));
     return {
       hook: {
         title: '用生活反常识现象引入：' + exp.title,
-        desc: '课前 3 分钟结合生活现象提出冲突性问题，让学生先猜想再验证，激发对《' + exp.full + '》的探究兴趣。'
+        desc: '先结合生活现象提出冲突性问题，自己先猜想再动手验证，带着疑问做《' + exp.full + '》。'
       },
       ladder: {
         title: '分步拆解实验操作与数据记录',
-        desc: exp.desc + ' 引导学生明确自变量、因变量与需要控制的变量，规范读数并多次测量。'
+        desc: exp.desc + ' 明确自变量、因变量与需要控制的变量，规范读数并多次测量。'
       },
       pit: {
-        title: '当堂暴露高频踩坑点',
-        desc: '重点辨析学生常见误区：' + pitText + '。让学生先按自己的直觉操作，再由实验数据推翻错误直觉。'
+        title: '提前排清高频踩坑点',
+        desc: '重点辨析常见误区：' + pitText + '。可以在 3D 实验台里故意试错一次，用真实数据推翻错误直觉。'
       },
       timeline: [
         {
-          stage: '钩子引入', mins: 5, color: '#ea7a12',
+          stage: '问题引入', mins: 5, color: '#ea7a12',
           items: [
-            '<span class="say">师问：</span>展示生活情境，提出与《' + esc(exp.title) + '》相关的核心猜想。',
-            '<span class="expect">生答：</span>发表不同直觉判断，形成认知冲突。'
+            '<span class="say">先思考：</span>结合生活情境，写下对《' + esc(exp.title) + '》的初步猜想。',
+            '<span class="expect">看冲突：</span>对照直觉与规律，找出最拿不准的疑问。'
           ]
         },
         {
-          stage: '梯子探究', mins: 25, color: '#2563eb',
+          stage: '动手探究', mins: 25, color: '#2563eb',
           items: [
-            '认识主要器材的量程、分度值与组装要点（' + esc(ui.chapterTag(exp)) + '）。',
-            '分组 / 投屏进行实验操作，按步骤记录多组数据并观察变化趋势。'
+            '认清器材量程、分度值与组装要点（' + esc(ui.chapterTag(exp)) + '）。',
+            '在 3D 实验台亲手调节参数，按步骤记录多组数据并观察变化规律。'
           ]
         },
         {
           stage: '归纳与排坑', mins: 10, color: '#7c3aed',
           items: [
             '结合实验数据归纳核心结论' + (chap.formulas.length ? '与公式：' + chap.formulas.map(esc).join('，') : '') + '。',
-            '针对高频错点「' + esc(pitText) + '」进行当堂辨析。'
+            '针对高频错点「' + esc(pitText) + '」做重点辨析。'
           ]
         },
         {
-          stage: '随堂练习', mins: 5, color: '#0d9488',
+          stage: '自测巩固', mins: 5, color: '#0d9488',
           items: [
-            '使用实验页底栏「边做边问」检验掌握情况，有错误随时记入错题集。'
+            '核对实验页底栏「边做边想」并完成 3/3 探索打卡，再点顶栏「测一测考点」验收。'
           ]
         }
       ]
@@ -81,11 +84,11 @@ PHYS.views.design = function (root, expId) {
             String(e.no).padStart(2, '0') + ' · ' + mark + esc(e.title) + '</option>';
         }).join('') +
       '</select>' +
-      '<button class="btn" id="btn-edit-design">✏️ 改教案</button>' +
+      '<button class="btn" id="btn-edit-design">✏️ 编辑导学笔记</button>' +
       '<button class="btn" id="btn-reset-design">↺ 恢复默认</button>' +
       '<button class="btn" id="btn-print-design">🖨️ 打印</button>' +
       '<a class="btn primary" style="margin-left:auto;" href="#/exp/' + exp.id + '">' +
-        (PHYS.isReady(exp) ? '▶ 上课演示' : '👁 查看实验页') + '</a>' +
+        (PHYS.isReady(exp) ? '⚡ 进 3D 实验台 →' : '👁 查看实验页') + '</a>' +
     '</div>' +
 
     '<div class="card card-pad" id="design-doc">' +
@@ -153,13 +156,13 @@ PHYS.views.design = function (root, expId) {
       if (!editing) PHYS.store.setDesignEdit(exp.id, el.dataset.edit, el.innerHTML);
     });
     btnEdit.classList.toggle('primary', editing);
-    btnEdit.textContent = editing ? '✓ 完成保存' : '✏️ 改教案';
-    ui.toast(editing ? '已进入编辑模式，直接点击教案文字即可修改' : '教案修改已保存到本机');
+    btnEdit.textContent = editing ? '✓ 完成保存' : '✏️ 编辑导学笔记';
+    ui.toast(editing ? '已进入编辑模式，直接点击文字即可批注修改' : '导学笔记修改已保存到本机');
   });
 
   root.querySelector('#btn-reset-design').addEventListener('click', function () {
     PHYS.store.clearDesignEdits(exp.id);
-    ui.toast('已恢复默认教案');
+    ui.toast('已恢复默认导学内容');
     PHYS.views.design(root, exp.id);
   });
 
